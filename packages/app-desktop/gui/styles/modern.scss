@@ -6,10 +6,6 @@
 	transition: background-color 120ms ease;
 }
 
-.sidebar .list-item-wrapper.-selected {
-	box-shadow: inset 3px 0 0 var(--joplin-color4);
-}
-
 .sidebar .list-item-wrapper.-selected .list-item {
 	opacity: 1;
 }

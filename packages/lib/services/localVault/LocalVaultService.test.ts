@@ -146,6 +146,50 @@ describe('LocalVaultService', () => {
 		expect(await shim.fsDriver().exists(`${vaultPath}/Notebook/My note.md`)).toBe(false);
 	});
 
+	it('should not create a conflict when only the updated metadata changed', async () => {
+		const folder = await Folder.save({ title: 'Notebook' });
+		const note = await Note.save({ title: 'Same note', body: 'Same body', parent_id: folder.id });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+		await service.shutdown();
+		service = null;
+
+		await Note.save({ id: note.id, title: note.title, body: note.body });
+		const filePath = `${vaultPath}/Notebook/Same note.md`;
+		const content = await shim.fsDriver().readFile(filePath, 'utf8');
+		await shim.fsDriver().writeFile(filePath, content.replace(/^updated: .*$/m, 'updated: 2030-01-01 00:00:00Z'), 'utf8');
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+		await service.reconcile();
+
+		expect(await Note.conflictedCount()).toBe(0);
+		expect((await Note.load(note.id)).body).toBe('Same body');
+	});
+
+	it('should create a conflict when both the note and file content changed', async () => {
+		const folder = await Folder.save({ title: 'Notebook' });
+		const note = await Note.save({ title: 'Changed note', body: 'Original body', parent_id: folder.id });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+		await service.shutdown();
+		service = null;
+
+		await Note.save({ id: note.id, body: 'Local body' });
+		const filePath = `${vaultPath}/Notebook/Changed note.md`;
+		const content = await shim.fsDriver().readFile(filePath, 'utf8');
+		await shim.fsDriver().writeFile(filePath, content.replace('Original body', 'Remote body'), 'utf8');
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+
+		expect(await Note.conflictedCount()).toBe(1);
+		expect((await Note.load(note.id)).body).toBe('Remote body');
+		expect((await Note.conflictedNotes())[0].body).toBe('Local body');
+	});
+
 	it('should import external note edits back into Joplin', async () => {
 		const folder = await Folder.save({ title: 'Notebook' });
 		const note = await Note.save({ title: 'External edit', body: 'Original body', parent_id: folder.id });
@@ -294,5 +338,32 @@ describe('LocalVaultService', () => {
 			await msleep(100);
 		}
 		expect(updated.body).toContain('Changed while watching');
+	});
+
+	it('should not open a vault that is already in use by another instance', async () => {
+		const folder = await Folder.save({ title: 'Notebook' });
+		const note = await Note.save({ title: 'In use', body: 'Body', parent_id: folder.id });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+
+		const secondService = new LocalVaultService();
+		try {
+			await secondService.initialize({ watch: false });
+			expect(secondService.getNoteFilePath(note.id)).toBe(null);
+		} finally {
+			await secondService.shutdown();
+		}
+
+		await service.shutdown();
+		service = null;
+
+		const nextService = new LocalVaultService();
+		try {
+			await nextService.initialize({ watch: false });
+			expect(nextService.getNoteFilePath(note.id)).toBeTruthy();
+		} finally {
+			await nextService.shutdown();
+		}
 	});
 });

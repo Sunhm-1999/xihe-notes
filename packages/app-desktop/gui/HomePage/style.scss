@@ -15,7 +15,7 @@
 	display: flex;
 	flex-direction: column;
 	width: 100%;
-	max-width: 960px;
+	max-width: 800px;
 	min-height: 100%;
 	margin: 0 auto;
 	padding: 40px 36px 64px;
@@ -67,16 +67,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	margin: 0 -10px;
+	margin: 0 -12px;
 }
 
 .home-recent-item {
 	display: flex;
 	align-items: flex-start;
-	gap: var(--joplins-space-3);
 	box-sizing: border-box;
 	width: 100%;
-	padding: 12px 10px;
+	padding: 10px 12px;
 	border: none;
 	border-radius: var(--joplins-radius-md);
 	color: inherit;
@@ -89,15 +88,22 @@
 	&:hover {
 		background-color: var(--joplin-background-color-hover3);
 	}
+
+	&:active {
+		background-color: var(--joplin-background-color4-dimmed);
+	}
 }
 
-.home-recent-icon {
-	display: flex;
-	flex: 0 0 20px;
-	justify-content: center;
-	padding-top: 2px;
-	color: var(--joplin-color-faded);
-	font-size: var(--joplins-icon-tree);
+.home-recent-item.-lead {
+	margin-bottom: var(--joplins-space-2);
+	padding: var(--joplins-space-4) var(--joplins-space-3) var(--joplins-space-5);
+	border-bottom: 1px solid var(--joplin-divider-color);
+	border-radius: var(--joplins-radius-md) var(--joplins-radius-md) 0 0;
+
+	&:last-child {
+		margin-bottom: 0;
+		border-bottom: 0;
+	}
 }
 
 .home-recent-text {
@@ -110,11 +116,28 @@
 
 .home-recent-title {
 	overflow: hidden;
-	font-size: var(--joplins-type-body);
+	font-size: var(--joplins-type-row-title);
 	font-weight: 600;
 	line-height: var(--joplins-line-normal);
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.home-recent-item.-lead .home-recent-title {
+	font-family: var(--joplins-font-title);
+	font-size: var(--joplins-type-lead);
+	font-weight: var(--joplins-section-weight);
+	line-height: var(--joplins-line-tight);
+}
+
+.home-recent-excerpt {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--joplin-color3);
+	font-size: var(--joplins-type-row-title);
+	line-height: var(--joplins-line-relaxed);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
 }
 
 .home-recent-meta {
@@ -137,7 +160,7 @@
 		display: inline-flex;
 		align-items: center;
 		opacity: 0.8;
-		font-size: 13px;
+		font-size: var(--joplins-icon-meta);
 	}
 
 	> span {
@@ -148,7 +171,7 @@
 }
 
 .home-recent-date {
-	margin-left: auto;
+	flex: 0 0 auto;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }

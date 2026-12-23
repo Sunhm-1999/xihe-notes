@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 import { _ } from '@joplin/lib/locale';
@@ -19,7 +19,9 @@ import { createNoteInNotesRoot } from '../WindowCommandsAndDialogs/commands/newN
 import Button, { ButtonLevel } from '../Button/Button';
 import { HomeEmptyIllustration } from '../joplinsIllustrations';
 import Logger from '@joplin/utils/Logger';
-import { JoplinsNotebookIcon, JoplinsNoteIcon, JoplinsPlusIcon } from '../joplinsIcons';
+import { JoplinsNotebookIcon, JoplinsPlusIcon } from '../joplinsIcons';
+import noteExcerpt from './noteExcerpt';
+import relativeNoteTime from './relativeNoteTime';
 
 const Menu = bridge().Menu;
 const MenuItem = bridge().MenuItem;
@@ -149,25 +151,32 @@ const HomePage: React.FC<Props> = props => {
 		event?.preventDefault();
 	}, [importMarkdown]);
 
-	const renderRecentNote = (note: NoteEntity) => {
+	const leadExcerpt = useMemo(() => {
+		const lead = recentNotes[0];
+		return lead && !lead.is_locked && !lead.encryption_applied ? noteExcerpt(lead.markup_language, lead.body) : '';
+	}, [recentNotes]);
+
+	const renderRecentNote = (note: NoteEntity, index: number) => {
 		const location = Folder.folderPathString(props.folders, note.parent_id, 60) || _('Notes');
 		const modifiedTime = note.user_updated_time || note.updated_time;
+		const isLead = index === 0;
+		const absoluteDate = modifiedTime ? time.formatMsToLocal(modifiedTime, 'YYYY-MM-DD HH:mm') : '';
 
 		return <button
 			key={note.id}
 			type='button'
-			className='home-recent-item'
+			className={`home-recent-item ${isLead ? '-lead' : ''}`}
 			onClick={() => openNote(note)}
 		>
-			<span className='home-recent-icon' aria-hidden='true'><JoplinsNoteIcon/></span>
 			<span className='home-recent-text'>
 				<span className='home-recent-title'>{note.title || _('Untitled')}</span>
+				{isLead && leadExcerpt ? <span className='home-recent-excerpt'>{leadExcerpt}</span> : null}
 				<span className='home-recent-meta'>
 					<span className='home-recent-location' title={location}>
 						<span className='home-recent-location-icon' aria-hidden='true'><JoplinsNotebookIcon/></span>
 						<span>{location}</span>
 					</span>
-					{modifiedTime ? <span className='home-recent-date'>{time.formatMsToLocal(modifiedTime, 'YYYY-MM-DD HH:mm')}</span> : null}
+					{modifiedTime ? <span className='home-recent-date' title={absoluteDate}>{relativeNoteTime(modifiedTime)}</span> : null}
 				</span>
 			</span>
 		</button>;

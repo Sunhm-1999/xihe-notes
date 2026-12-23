@@ -118,7 +118,7 @@ const defaultMigrations: DefaultMigration[] = [
 	},
 	{
 		name: 'style.editor.contentMaxWidth',
-		previousDefault: 600,
+		previousDefault: 720,
 	},
 	{
 		name: 'themeAutoDetect',

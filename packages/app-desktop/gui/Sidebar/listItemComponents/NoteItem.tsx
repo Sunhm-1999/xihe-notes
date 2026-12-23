@@ -45,7 +45,9 @@ function NoteItem(props: NoteItemProps) {
 			draggable={true}
 			isDragging={props.isDragging}
 			dropIndicator={props.dropIndicator}
-			title={props.dragSortable ? _('Drag to reorder, or press Option/Alt + Up/Down') : undefined}
+			title={props.dragSortable
+				? _('Drag to reorder, or press Option/Alt + Up/Down')
+				: _('Drag to move to another folder. Enable custom order to reorder.')}
 			data-id={note.id}
 			data-type={ModelType.Note}
 			aria-labelledby={titleId}

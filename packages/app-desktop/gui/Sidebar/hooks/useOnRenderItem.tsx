@@ -382,8 +382,18 @@ const useOnRenderItem = (props: Props) => {
 			}
 		}
 
+		if (!isDeleted && itemType === BaseModel.TYPE_NOTE && props.notesSortOrderField !== 'order') {
+			menu.append(new MenuItem({ type: 'separator' }));
+			menu.append(new MenuItem({
+				label: _('Enable drag-to-reorder (custom order)'),
+				click: () => {
+					void CommandService.instance().execute('toggleNotesSortOrderField', 'order');
+				},
+			}));
+		}
+
 		menu.popup({ window: bridge().activeWindow() });
-	}, [props.dispatch, props.rootFolderId, pluginsRef, getSelectedIds]);
+	}, [props.dispatch, props.rootFolderId, props.notesSortOrderField, pluginsRef, getSelectedIds]);
 
 
 

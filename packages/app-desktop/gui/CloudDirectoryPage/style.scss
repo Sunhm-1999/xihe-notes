@@ -178,7 +178,7 @@
 .cloud-directory-list-header,
 .cloud-directory-row {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 84px 144px 32px;
+	grid-template-columns: minmax(0, 1fr) 84px 144px 64px;
 	align-items: center;
 	gap: var(--joplins-space-3);
 	padding: 0 10px;
@@ -247,6 +247,17 @@
 	}
 }
 
+.cloud-directory-row-open {
+	width: 100%;
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
 .cloud-directory-row.-folder .cloud-directory-row-icon {
 	color: var(--joplin-color4);
 }
@@ -266,7 +277,15 @@
 	white-space: nowrap;
 }
 
-.cloud-directory-row-preview {
+.cloud-directory-row-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.cloud-directory-row-preview,
+.cloud-directory-row-delete {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -288,6 +307,16 @@
 		color: var(--joplin-color);
 		opacity: 1;
 	}
+}
+
+.cloud-directory-row-delete:not(:disabled):hover,
+.cloud-directory-row-delete:not(:disabled):focus-visible {
+	color: var(--joplin-color-error);
+}
+
+.cloud-directory-row-delete:disabled {
+	cursor: default;
+	opacity: 0.4;
 }
 
 .cloud-directory-empty {

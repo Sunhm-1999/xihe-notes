@@ -43,12 +43,32 @@
 	}
 
 	&.-dragging {
-		opacity: 0.45;
+		opacity: 0.5;
+		outline: 1px dashed var(--joplin-color4);
+		outline-offset: -2px;
 	}
 
 	&.-drop-target {
 		background-color: var(--joplin-selected-color2);
 		box-shadow: inset 0 0 0 1px var(--joplin-color4);
+	}
+
+	&.-drop-before:not(.-selected),
+	&.-drop-after:not(.-selected) {
+		background-color: color-mix(in srgb, var(--joplin-color4) 8%, transparent);
+	}
+
+	&.-drop-before::before,
+	&.-drop-after::before {
+		content: '';
+		position: absolute;
+		left: calc(var(--joplin-main-padding) + (var(--absolute-depth) * 16px) - 6px);
+		z-index: 3;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: var(--joplin-color4);
+		pointer-events: none;
 	}
 
 	&.-drop-before::after,
@@ -58,18 +78,26 @@
 		left: calc(var(--joplin-main-padding) + (var(--absolute-depth) * 16px));
 		right: var(--joplin-main-padding);
 		z-index: 2;
-		height: 2px;
-		border-radius: 2px;
+		height: 4px;
+		border-radius: 999px;
 		background-color: var(--joplin-color4);
 		pointer-events: none;
 	}
 
 	&.-drop-before::after {
-		top: 0;
+		top: -2px;
 	}
 
 	&.-drop-after::after {
-		bottom: 0;
+		bottom: -2px;
+	}
+
+	&.-drop-before::before {
+		top: -4px;
+	}
+
+	&.-drop-after::before {
+		bottom: -4px;
 	}
 }
 
@@ -80,11 +108,11 @@
 	z-index: 10000;
 	box-sizing: border-box;
 	overflow: hidden;
-	background-color: var(--joplin-background-color3) !important;
-	border: 1px solid var(--joplin-divider-color);
+	background-color: var(--joplin-selected-color2) !important;
+	border: 1px solid var(--joplin-color4);
 	border-radius: var(--joplins-radius-sm);
-	box-shadow: 0 4px 12px color-mix(in srgb, var(--joplin-color) 18%, transparent);
-	opacity: 0.96;
+	box-shadow: 0 6px 18px color-mix(in srgb, var(--joplin-color) 24%, transparent);
+	opacity: 0.98;
 	pointer-events: none;
 
 	> .sidebar-drag-count {

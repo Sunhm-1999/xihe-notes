@@ -4,11 +4,13 @@ import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 import { _ } from '@joplin/lib/locale';
 import Logger from '@joplin/utils/Logger';
+import shim, { ToastType } from '@joplin/lib/shim';
 import { AppState, MainView } from '../../app.reducer';
 import bridge from '../../services/bridge';
-import type { CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from '../../services/cloud/types';
-import { cloudParentPrefix, normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
+import type { CloudDirectoryEntry, CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from '../../services/cloud/types';
+import { cloudParentFolderPrefix, cloudParentPrefix, normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
 import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
+import deleteCloudEntry, { cloudDeleteErrorMessage, cloudDeleteSuccessMessage } from '../../services/cloud/deleteCloudEntry';
 import SidebarNavItem from './SidebarNavItem';
 import {
 	JoplinsCloudDriveIcon,
@@ -16,6 +18,7 @@ import {
 	JoplinsEyeIcon,
 	JoplinsFolderIcon,
 	JoplinsHomeIcon,
+	JoplinsTrashIcon,
 } from '../joplinsIcons';
 
 const logger = Logger.create('SidebarTopNav');
@@ -42,6 +45,7 @@ const SidebarTopNav: React.FC<Props> = props => {
 	const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 	const [loading, setLoading] = useState<Record<string, boolean>>({});
 	const [error, setError] = useState('');
+	const [deletingKey, setDeletingKey] = useState<string>(null);
 	const loadedPrefixes = useRef<Set<string>>(new Set());
 	const loadingPrefixes = useRef<Set<string>>(new Set());
 	const expandedRef = useRef(expanded);
@@ -123,6 +127,37 @@ const SidebarTopNav: React.FC<Props> = props => {
 		if (nextExpanded) void loadFolder(prefix);
 	}, [loadFolder]);
 
+	const deleteEntry = useCallback(async (entry: CloudDirectoryEntry) => {
+		setDeletingKey(entry.key);
+		try {
+			if (!await deleteCloudEntry(entry)) return;
+
+			if (entry.kind === 'folder') {
+				const deletedPrefix = normalizeRelativePrefix(entry.key);
+				const isViewingDeletedFolder = props.mainView === 'cloud'
+					&& normalizeRelativePrefix(props.cloudDirectoryPrefix).startsWith(deletedPrefix);
+				if (isViewingDeletedFolder) {
+					props.dispatch({ type: 'CLOUD_DIRECTORY_OPEN', prefix: cloudParentFolderPrefix(entry.key) });
+				}
+
+				setExpanded(previous => {
+					const next = { ...previous };
+					for (const prefix of Object.keys(next)) {
+						if (prefix.startsWith(deletedPrefix)) delete next[prefix];
+					}
+					return next;
+				});
+			}
+
+			props.dispatch({ type: 'CLOUD_DIRECTORY_VERSION_BUMP' });
+			void shim.showToast(cloudDeleteSuccessMessage(entry), { type: ToastType.Success });
+		} catch (error) {
+			void shim.showErrorDialog(cloudDeleteErrorMessage(entry, error));
+		} finally {
+			setDeletingKey(null);
+		}
+	}, [props.cloudDirectoryPrefix, props.dispatch, props.mainView]);
+
 	const renderFile = (file: CloudFileEntry) => {
 		return <div key={file.key} className="sidebar-cloud-folder-row -file" role="treeitem" aria-selected={false}>
 			<button
@@ -147,6 +182,16 @@ const SidebarTopNav: React.FC<Props> = props => {
 			>
 				<JoplinsEyeIcon/>
 			</button>
+			<button
+				type="button"
+				className="sidebar-cloud-row-delete"
+				title={deletingKey === file.key ? _('Deleting...') : _('Delete')}
+				aria-label={`${_('Delete')} ${file.name}`}
+				disabled={!!deletingKey}
+				onClick={() => { void deleteEntry(file); }}
+			>
+				{deletingKey === file.key ? <i className="fas fa-spinner fa-spin" aria-hidden="true"/> : <JoplinsTrashIcon/>}
+			</button>
 		</div>;
 	};
 
@@ -170,6 +215,16 @@ const SidebarTopNav: React.FC<Props> = props => {
 					<span className="sidebar-cloud-folder-icon" aria-hidden="true"><JoplinsFolderIcon/></span>
 					<span>{folder.name}</span>
 					{isLoading && <i className="fas fa-spinner fa-spin" aria-hidden="true"/>}
+				</button>
+				<button
+					type="button"
+					className="sidebar-cloud-row-delete"
+					title={deletingKey === folder.key ? _('Deleting...') : _('Delete')}
+					aria-label={`${_('Delete')} ${folder.name}`}
+					disabled={!!deletingKey}
+					onClick={() => { void deleteEntry(folder); }}
+				>
+					{deletingKey === folder.key ? <i className="fas fa-spinner fa-spin" aria-hidden="true"/> : <JoplinsTrashIcon/>}
 				</button>
 			</div>
 			{isExpanded && listing && (listing.folders.length > 0 || listing.files.length > 0) && (

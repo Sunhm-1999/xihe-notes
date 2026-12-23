@@ -5057,6 +5057,27 @@
 	"Failed to move file: %s": [
 		"移动文件失败：%s"
 	],
+	"Delete folder \"%s\" and everything in it? This cannot be undone.": [
+		"删除目录“%s”及其中的所有内容？此操作无法撤销。"
+	],
+	"Delete file \"%s\"? This cannot be undone.": [
+		"删除文件“%s”？此操作无法撤销。"
+	],
+	"Folder deleted": [
+		"已删除目录"
+	],
+	"File deleted": [
+		"已删除文件"
+	],
+	"Failed to delete folder: %s": [
+		"删除目录失败：%s"
+	],
+	"Failed to delete file: %s": [
+		"删除文件失败：%s"
+	],
+	"Deleting...": [
+		"正在删除..."
+	],
 	"Failed to upload to cloud: %s": [
 		"上传到云端失败：%s"
 	],
@@ -5479,5 +5500,26 @@
 	],
 	"Drag to reorder, or press Option/Alt + Up/Down": [
 		"拖动调整顺序，或按 Option/Alt + ↑/↓"
+	],
+	"Set it to 0 to make it take the complete available space. Recommended width is 720.": [
+		"设为 0 将占用全部可用空间。建议宽度为 720。"
+	],
+	"Just now": [
+		"刚刚"
+	],
+	"%d min ago": [
+		"%d 分钟前"
+	],
+	"%d h ago": [
+		"%d 小时前"
+	],
+	"Enable drag-to-reorder (custom order)": [
+		"启用拖动排序（自定义顺序）"
+	],
+	"Drag to move to another folder. Enable custom order to reorder.": [
+		"拖动可移动到其他目录；启用自定义顺序后可调整顺序。"
+	],
+	"To reorder notes, switch \"Sort notes by\" to \"Custom order\".": [
+		"要调整笔记顺序，请将“笔记排序方式”切换为“自定义顺序”。"
 	]
 }

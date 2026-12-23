@@ -14,7 +14,7 @@ const theme: Theme = {
 	colorCorrect: '#1F7A54', // Opposite of colorError
 	colorWarn: '#8F5609',
 	colorWarnUrl: '#0F5E4B',
-	colorFaded: '#647168', // For less important text
+	colorFaded: '#5E6C62', // For less important text
 	dividerColor: '#DEE6DF',
 	selectedColor: '#E2F1E9',
 	urlColor: '#0F5E4B',

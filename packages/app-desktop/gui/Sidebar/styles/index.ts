@@ -67,7 +67,7 @@ export const StyledHeaderLabel = styled.span`
 	flex: 1;
 	color: ${(props: StyleProps) => props.theme.colorFaded};
 	font-family: var(--joplins-font-title);
-	font-size: ${(props: StyleProps) => Math.round(props.theme.fontSize * 0.923)}px;
+	font-size: var(--joplins-type-meta);
 	font-weight: 600;
 `;
 
@@ -81,7 +81,7 @@ function listItemTextColor(props: StyleProps) {
 }
 
 export const StyledListItemAnchor = styled.a`
-	font-size: ${(props: StyleProps) => Math.round(props.theme.fontSize * 1.0833333)}px;
+	font-size: var(--joplins-type-body);
 	text-decoration: none;
 	color: ${(props: StyleProps) => listItemTextColor(props)};
 	cursor: default;

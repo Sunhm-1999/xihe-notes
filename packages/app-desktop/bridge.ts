@@ -275,6 +275,14 @@ export class Bridge {
 		await this.getCloudService_().moveFile(sourceKey, destinationFolderPrefix, overwrite);
 	}
 
+	public async cloudDeleteFile(key: string): Promise<void> {
+		await this.getCloudService_().deleteFile(key);
+	}
+
+	public async cloudDeleteFolder(prefix: string): Promise<void> {
+		await this.getCloudService_().deleteFolder(prefix);
+	}
+
 	public async showSaveDialog(options: SaveDialogOptions) {
 		if (!options) options = {};
 		if (!('defaultPath' in options) && this.lastSelectedPaths_.file) options.defaultPath = this.lastSelectedPaths_.file;

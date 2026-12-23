@@ -21,7 +21,7 @@ Light and dark are both first-class. The two default themes carry the brand; the
 | Muted surface | `#F5F8F4` | `#151D18` | Secondary surfaces, inputs, chips |
 | Ink | `#1B2620` | `#E9EFEA` | Primary text |
 | Secondary text | `#56665C` | `#B0BDB4` | Supporting text |
-| Faded text | `#647168` | `#98A69C` | Metadata, disabled-adjacent copy; still meets contrast |
+| Faded text | `#5E6C62` | `#98A69C` | Metadata, disabled-adjacent copy; remains legible on hover and selected surfaces |
 | Primary | `#0F5E4B` | `#86D5B7` | Buttons, focus, links, emphasis |
 | Primary soft | `#DDEFE5` | `#1C3A2F` | Selected rows, soft fills |
 | Selected | `#E2F1E9` | `#1C3A2F` | Selection layers |
@@ -49,6 +49,8 @@ All application-interface titles use one title face: `Avenir Next` for Latin, wi
 | --- | --- | --- |
 | title | 24px / 700 | Every page-level UI title: Home, Cloud breadcrumb, note title, dialog titles, special screen titles |
 | section | 16px / 600 | Section headings: recently accessed, settings group headers, empty-state titles |
+| lead | 22px / 600 | The first recent note on Home |
+| row title | 14px / 600 | Secondary recent-note rows |
 | body | 13px | Default UI text |
 | meta | 12px | Dates, locations, helper copy |
 
@@ -60,6 +62,7 @@ Page and dialog titles share the title token, weight, line height and letter spa
 - Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40. Row rhythm uses the existing 30px compact density; primary navigation may use 34–36px for comfort.
 - Separators do the work that shadows used to do. No standard soft-grey shadow under every card.
 - Hover surfaces use theme hover colours. Active/pressed states must be stronger than hover, never lighter.
+- Shared controls, floating menus and dialogs use the same radius tokens. Dialogs use a quiet theme-derived shadow and a divider instead of the legacy heavy drop shadow.
 
 ## Icons
 
@@ -104,14 +107,14 @@ The brand asset for this phase is a small original illustration family, not a ne
 - Expanded Cloud drive rows use the same child inset and icon column as the local note tree.
 - Keep the 30px tree density, but make navigation toggles at least 24×24 hit areas.
 - Keep the dual listing: the same file may appear under Cloud drive and under the local notebook. That is intentional. Local notes use the Joplins note glyph; cloud files use the Joplins cloud-file glyph.
-- Selected states stay clear; hover is visibly different from selection and never competes with the current note.
+- Selected states stay clear; hover is visibly different from selection and never competes with the current note. Selection is expressed by the fill plus the primary-coloured icon; do not add a second accent bar.
 - Keep the note-count contrast fix.
 
 ### Home
 
-- Centered content column with a clear page header; actions in the header use the shared primary/secondary button system.
+- Centered 800px content column with a clear page header; actions in the header use the shared primary/secondary button system.
 - Replace the two large icon-tile cards with compact, labelled actions. When the list is empty, the empty state supplies the primary call to action with the illustration.
-- Recent notes become the main body: title first, notebook/location and date as quiet metadata on a second line. No ambiguous table columns.
+- Recent notes become the main body. The first note is the content lead: 22px title, a two-line plain-text excerpt and relative time. The remaining notes use 14px titles, with notebook and relative time as quiet metadata on a second line. Full timestamps stay available as tooltips, and the repeated note icon is removed.
 - Loading is a visible status, errors have a retry, and creating/importing shows a busy state.
 - When there are no recent notes, the empty state uses the original illustration and says so plainly.
 
@@ -130,6 +133,8 @@ The brand asset for this phase is a small original illustration family, not a ne
 - The separate read-only preview window stays separate, but its content uses the main note viewer's renderer and reading typography/settings (viewer font family, note style, theme, custom CSS). It must not ship a second independent reading style.
 - Complete HTML files are shown as authored, with their own styles left intact; they are the one intentional exception to theme-injected reading styles.
 - The note title uses the same page-title face, size and weight as Home, Cloud and dialog titles; the note header date uses the same formatter as Home and Cloud.
+- The default editor paper column is 720px. The title, context bar, tags, editor body and preview share the same centred measure and left edge, including when the width is changed. Setting the width to 0 remains the explicit full-width override.
+- The title face, metadata and status bar follow that shared column rather than floating at opposite edges of a wide window.
 
 ## Reading mode decision
 

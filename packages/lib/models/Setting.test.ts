@@ -300,10 +300,10 @@ describe('models/Setting', () => {
 		await Setting.reset();
 
 		expect(Setting.value('sync.target')).toBe(0);
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(0);
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720);
 		await Setting.applyMigrations();
 		expect(Setting.value('sync.target')).toBe(7); // Changed
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(600); // Changed
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720);
 	}));
 
 	it('should skip values that are already set', (async () => {
@@ -318,11 +318,11 @@ describe('models/Setting', () => {
 		await Setting.reset();
 
 		expect(Setting.value('sync.target')).toBe(0);
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(0);
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720);
 		Setting.skipMigrations();
 		await Setting.applyMigrations();
 		expect(Setting.value('sync.target')).toBe(0); // Not changed
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(0); // Not changed
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720); // Not changed
 	}));
 
 	it('should not apply migrations that have already been applied', (async () => {
@@ -330,10 +330,10 @@ describe('models/Setting', () => {
 
 		Setting.setValue('lastSettingDefaultMigration', 0);
 		expect(Setting.value('sync.target')).toBe(0);
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(0);
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720);
 		await Setting.applyMigrations();
 		expect(Setting.value('sync.target')).toBe(0); // Not changed
-		expect(Setting.value('style.editor.contentMaxWidth')).toBe(600); // Changed
+		expect(Setting.value('style.editor.contentMaxWidth')).toBe(720);
 	}));
 
 	it('should migrate to new setting - plugins', (async () => {

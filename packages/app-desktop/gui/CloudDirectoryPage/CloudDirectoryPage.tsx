@@ -5,9 +5,10 @@ import shim, { ToastType } from '@joplin/lib/shim';
 import time from '@joplin/lib/time';
 import { focus } from '@joplin/lib/utils/focusHandler';
 import bridge from '../../services/bridge';
-import type { CloudDirectoryListing } from '../../services/cloud/types';
+import type { CloudDirectoryEntry, CloudDirectoryListing } from '../../services/cloud/types';
 import { cloudDragDataType, cloudParentFolderPrefix, cloudParentPrefix, isValidCloudFolderName } from '../../services/cloud/CloudPathUtils';
 import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
+import deleteCloudEntry, { cloudDeleteErrorMessage, cloudDeleteSuccessMessage } from '../../services/cloud/deleteCloudEntry';
 import { AppState } from '../../app.reducer';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
@@ -18,6 +19,7 @@ import {
 	JoplinsEyeIcon,
 	JoplinsFolderIcon,
 	JoplinsNewFolderIcon,
+	JoplinsTrashIcon,
 } from '../joplinsIcons';
 
 interface Props {
@@ -41,6 +43,7 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 	const [newFolderName, setNewFolderName] = useState('');
 	const [isCreatingFolder, setIsCreatingFolder] = useState(false);
 	const [isMoving, setIsMoving] = useState(false);
+	const [deletingKey, setDeletingKey] = useState<string>(null);
 	const [draggedFileKey, setDraggedFileKey] = useState<string>(null);
 	const [dragOverKey, setDragOverKey] = useState<string>(null);
 	const loadRequestId = useRef(0);
@@ -131,6 +134,21 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 		}
 	}, [loadDirectory, newFolderName, prefix, props.dispatch]);
 
+	const deleteEntry = useCallback(async (entry: CloudDirectoryEntry) => {
+		setDeletingKey(entry.key);
+		setError('');
+		try {
+			if (!await deleteCloudEntry(entry)) return;
+			void shim.showToast(cloudDeleteSuccessMessage(entry), { type: ToastType.Success });
+			props.dispatch({ type: 'CLOUD_DIRECTORY_VERSION_BUMP' });
+			await loadDirectory(prefix);
+		} catch (error) {
+			setError(cloudDeleteErrorMessage(entry, error));
+		} finally {
+			setDeletingKey(null);
+		}
+	}, [loadDirectory, prefix, props.dispatch]);
+
 	const moveFile = useCallback(async (sourceKey: string, destinationFolderPrefix: string) => {
 		if (!sourceKey || cloudParentPrefix(sourceKey) === destinationFolderPrefix) return;
 		const fileName = sourceKey.split('/').pop();
@@ -190,12 +208,6 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 		await moveFile(sourceKey, folderKey);
 	}, [draggedFileKey, moveFile]);
 
-	const onFolderKeyDown = useCallback((event: React.KeyboardEvent, folderKey: string) => {
-		if (event.key !== 'Enter' && event.key !== ' ') return;
-		event.preventDefault();
-		navigateTo(folderKey);
-	}, [navigateTo]);
-
 	const renderBreadcrumbButton = (crumb: { label: string; prefix: string }, isCurrent: boolean) => {
 		const dropProps = isCurrent ? {} : {
 			onDragOver: (event: React.DragEvent) => onDragOver(event, crumb.prefix),
@@ -221,6 +233,8 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 	const renderRow = (entry: typeof entries[number]) => {
 		const isFolder = entry.kind === 'folder';
 		const isDragOver = isFolder && dragOverKey === entry.key;
+		const isDeleting = deletingKey === entry.key;
+		const isBusy = !!deletingKey;
 		const rowClassName = [
 			'cloud-directory-row',
 			isFolder ? '-folder' : '-file',
@@ -231,12 +245,9 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 		return <div
 			key={entry.key}
 			className={rowClassName}
-			role={isFolder ? 'button' : undefined}
-			tabIndex={isFolder ? 0 : undefined}
 			title={isFolder ? entry.name : `${_('Double-click to preview')}\n${_('Drag to a folder to move')}`}
-			onClick={isFolder ? () => navigateTo(entry.key) : undefined}
+			onClick={isFolder ? () => { if (!isDeleting) navigateTo(entry.key); } : undefined}
 			onDoubleClick={isFolder ? undefined : () => openCloudFilePreview(props.dispatch, entry)}
-			onKeyDown={isFolder ? event => onFolderKeyDown(event, entry.key) : undefined}
 			draggable={!isFolder}
 			onDragStart={!isFolder ? event => onDragStart(event, entry.key) : undefined}
 			onDragEnd={!isFolder ? onDragEnd : undefined}
@@ -244,27 +255,51 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			onDragLeave={isFolder ? event => onDragLeave(event, entry.key) : undefined}
 			onDrop={isFolder ? event => { void onDrop(event, entry.key); } : undefined}
 		>
-			<span className="cloud-directory-row-name">
+			{isFolder ? <button
+				type="button"
+				className="cloud-directory-row-name cloud-directory-row-open"
+			>
 				<span className="cloud-directory-row-icon" aria-hidden="true">
-					{isFolder ? <JoplinsFolderIcon/> : <JoplinsCloudFileIcon/>}
+					<JoplinsFolderIcon/>
 				</span>
 				<span className="cloud-directory-row-title">{entry.name}</span>
-			</span>
+			</button> : <span className="cloud-directory-row-name">
+				<span className="cloud-directory-row-icon" aria-hidden="true">
+					<JoplinsCloudFileIcon/>
+				</span>
+				<span className="cloud-directory-row-title">{entry.name}</span>
+			</span>}
 			<span className="cloud-directory-row-size">{isFolder ? _('Folder') : formatFileSize(entry.size)}</span>
 			<span className="cloud-directory-row-modified">{isFolder ? '' : time.formatMsToLocal(entry.lastModified, 'YYYY-MM-DD HH:mm')}</span>
-			{!isFolder && <button
-				type="button"
-				className="cloud-directory-row-preview"
-				title={_('Preview')}
-				aria-label={_('Preview')}
-				onClick={event => {
-					event.stopPropagation();
-					openCloudFilePreview(props.dispatch, entry);
-				}}
-				onDoubleClick={event => event.stopPropagation()}
-			>
-				<JoplinsEyeIcon/>
-			</button>}
+			<span className="cloud-directory-row-actions">
+				{!isFolder && <button
+					type="button"
+					className="cloud-directory-row-preview"
+					title={_('Preview')}
+					aria-label={_('Preview')}
+					onClick={event => {
+						event.stopPropagation();
+						openCloudFilePreview(props.dispatch, entry);
+					}}
+					onDoubleClick={event => event.stopPropagation()}
+				>
+					<JoplinsEyeIcon/>
+				</button>}
+				<button
+					type="button"
+					className="cloud-directory-row-delete"
+					title={isDeleting ? _('Deleting...') : _('Delete')}
+					aria-label={`${_('Delete')} ${entry.name}`}
+					disabled={isBusy}
+					onClick={event => {
+						event.stopPropagation();
+						void deleteEntry(entry);
+					}}
+					onDoubleClick={event => event.stopPropagation()}
+				>
+					{isDeleting ? <i className="fas fa-spinner fa-spin" aria-hidden="true"/> : <JoplinsTrashIcon/>}
+				</button>
+			</span>
 		</div>;
 	};
 
@@ -292,7 +327,7 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 						level={ButtonLevel.Secondary}
 						iconName="fas fa-sync-alt"
 						tooltip={_('Refresh')}
-						disabled={isLoading || isMoving || isCreatingFolder}
+						disabled={isLoading || isMoving || isCreatingFolder || !!deletingKey}
 						onClick={() => { void loadDirectory(prefix); }}
 					/>
 					<Button
@@ -300,7 +335,7 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 						level={ButtonLevel.Primary}
 						icon={<JoplinsNewFolderIcon/>}
 						title={_('New folder')}
-						disabled={isLoading || isMoving || isCreatingFolder}
+						disabled={isLoading || isMoving || isCreatingFolder || !!deletingKey}
 						onClick={beginNewFolder}
 					/>
 				</div>

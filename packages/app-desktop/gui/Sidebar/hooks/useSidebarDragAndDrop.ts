@@ -8,13 +8,17 @@ import { getTrashFolderId } from '@joplin/lib/services/trash';
 import shim from '@joplin/lib/shim';
 import Logger from '@joplin/utils/Logger';
 import { ListItem, ListItemType, NoteListItem } from '../types';
-import { getNoteDropPosition, getOrderedDraggedNoteIds, NoteDropPosition } from './utils/sidebarNoteOrder';
+import { _ } from '@joplin/lib/locale';
+import { getNoteDropPosition, getOrderedDraggedNoteIds, NoteDropEdge, NoteDropPosition } from './utils/sidebarNoteOrder';
 
 const logger = Logger.create('useSidebarDragAndDrop');
 
-const AUTO_SCROLL_EDGE = 36;
-const AUTO_SCROLL_MIN_SPEED = 200;
-const AUTO_SCROLL_MAX_SPEED = 900;
+const AUTO_SCROLL_EDGE = 28;
+const AUTO_SCROLL_MIN_SPEED = 120;
+const AUTO_SCROLL_MAX_SPEED = 480;
+const AUTO_SCROLL_DELAY_MS = 140;
+const AUTO_SCROLL_RAMP_MS = 160;
+const DROP_EDGE_HYSTERESIS = 4;
 
 export type SidebarDropTarget = (NoteDropPosition & { kind: 'note' }) | { kind: 'folder'; folderId: string };
 export type SidebarDragKind = 'note'|'folder';
@@ -32,6 +36,7 @@ interface DragSession {
 	target: SidebarDropTarget|null;
 	pointerX: number;
 	pointerY: number;
+	autoScrollStartedAt: number|null;
 }
 
 interface Props {
@@ -83,8 +88,13 @@ const useSidebarDragAndDrop = (props: Props) => {
 	const dragRef = useRef<DragSession|null>(null);
 	const autoScrollRef = useRef<number|null>(null);
 	const lastFlushedTargetKeyRef = useRef('');
+	const sortHintShownRef = useRef(false);
 	const propsRef = useRef(props);
 	propsRef.current = props;
+
+	useEffect(() => {
+		if (props.notesSortOrderField === 'order') sortHintShownRef.current = false;
+	}, [props.notesSortOrderField]);
 
 	const updateTarget = useCallback((session: DragSession, target: SidebarDropTarget|null, forceRender = false) => {
 		const targetKey = getDropTargetKey(target);
@@ -101,7 +111,7 @@ const useSidebarDragAndDrop = (props: Props) => {
 	}, []);
 
 	const getDropTargetAt = useCallback((clientX: number, clientY: number, session: DragSession): SidebarDropTarget|null => {
-		const { listItems, containerRef, notesSortOrderField } = propsRef.current;
+		const { listItems, containerRef, notesSortOrderField, uncompletedTodosOnTop } = propsRef.current;
 		const container = containerRef.current;
 		const element = document.elementFromPoint(clientX, clientY);
 		const row = element?.closest<HTMLElement>('.list-item-wrapper');
@@ -130,7 +140,10 @@ const useSidebarDragAndDrop = (props: Props) => {
 				}
 				if (lastNoteIndex >= 0 && index > lastNoteIndex) {
 					const lastNote = listItems[lastNoteIndex] as NoteListItem;
-					const position = getNoteDropPosition(listItems, session.itemIds, lastNote.note.id, 'after');
+					const position = getNoteDropPosition(listItems, session.itemIds, lastNote.note.id, 'after', {
+						uncompletedTodosOnTop,
+						allowNoOp: true,
+					});
 					if (position) return { kind: 'note', ...position };
 				}
 			}
@@ -140,8 +153,16 @@ const useSidebarDragAndDrop = (props: Props) => {
 		if (item.folderId !== session.sourceFolderId || item.folderId === getTrashFolderId()) return null;
 
 		const rect = row.getBoundingClientRect();
-		const edge = clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-		const position = getNoteDropPosition(listItems, session.itemIds, item.note.id, edge);
+		const midpoint = rect.top + rect.height / 2;
+		let edge: NoteDropEdge = clientY < midpoint ? 'before' : 'after';
+		const previousTarget = session.target;
+		if (previousTarget?.kind === 'note' && previousTarget.targetNoteId === item.note.id && Math.abs(clientY - midpoint) < DROP_EDGE_HYSTERESIS) {
+			edge = previousTarget.edge;
+		}
+		const position = getNoteDropPosition(listItems, session.itemIds, item.note.id, edge, {
+			uncompletedTodosOnTop,
+			allowNoOp: true,
+		});
 		if (!position) return null;
 
 		return { kind: 'note', ...position };
@@ -185,6 +206,16 @@ const useSidebarDragAndDrop = (props: Props) => {
 					}
 
 					if (scrollSpeed) {
+						if (session.autoScrollStartedAt === null) session.autoScrollStartedAt = now;
+						const timeInZone = now - session.autoScrollStartedAt;
+						const ramp = Math.min(1, Math.max(0, (timeInZone - AUTO_SCROLL_DELAY_MS) / AUTO_SCROLL_RAMP_MS));
+						scrollSpeed = Math.ceil(scrollSpeed * ramp);
+					} else {
+						session.autoScrollStartedAt = null;
+						scrollRemainder = 0;
+					}
+
+					if (scrollSpeed) {
 						if (scrollSpeed * scrollRemainder < 0) scrollRemainder = 0;
 						scrollRemainder += scrollSpeed * elapsed;
 						const scrollPixels = Math.trunc(scrollRemainder);
@@ -202,6 +233,7 @@ const useSidebarDragAndDrop = (props: Props) => {
 					}
 				} else {
 					scrollRemainder = 0;
+					session.autoScrollStartedAt = null;
 				}
 			}
 
@@ -231,6 +263,7 @@ const useSidebarDragAndDrop = (props: Props) => {
 			target: null,
 			pointerX: event.clientX,
 			pointerY: event.clientY,
+			autoScrollStartedAt: null,
 		};
 		lastFlushedTargetKeyRef.current = '';
 		setDragState({ kind, itemIds, target: null });
@@ -244,6 +277,11 @@ const useSidebarDragAndDrop = (props: Props) => {
 
 		const sourceItem = latest.listItems.find((item): item is NoteListItem => item.kind === ListItemType.Note && item.note.id === noteId);
 		if (!sourceItem) return;
+
+		if (latest.notesSortOrderField !== 'order' && !sortHintShownRef.current) {
+			sortHintShownRef.current = true;
+			void shim.showToast(_('To reorder notes, switch "Sort notes by" to "Custom order".'));
+		}
 
 		const selectedNoteIds = latest.selectedNoteIds.includes(noteId) ? latest.selectedNoteIds : [noteId];
 		const itemIds = getOrderedDraggedNoteIds(latest.listItems, selectedNoteIds);
@@ -279,7 +317,7 @@ const useSidebarDragAndDrop = (props: Props) => {
 		try {
 			if (target.kind === 'folder') {
 				await moveItemsToFolder(session.kind === 'note' ? session.itemIds : [], session.kind === 'folder' ? session.itemIds : [], target.folderId);
-			} else if (session.kind === 'note') {
+			} else if (session.kind === 'note' && !target.noOp) {
 				await Note.insertNotesAt(target.folderId, session.itemIds, target.index, latest.uncompletedTodosOnTop, latest.showCompletedTodos);
 				latest.onNotesReordered(target.folderId);
 			}

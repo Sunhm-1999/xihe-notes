@@ -718,10 +718,9 @@ function NoteEditorContent(props: NoteEditorProps) {
 	};
 
 	function renderSearchInfo() {
-		const theme = themeStyle(props.themeId);
 		if (formNoteFolder && ['Search', 'Tag', 'SmartFilter'].includes(props.notesParentType)) {
 			return (
-				<div style={{ paddingTop: 10, paddingBottom: 10, paddingLeft: theme.editorPaddingLeft }}>
+				<div className='note-editor-context-bar'>
 					<Button
 						icon={<JoplinsNotebooksIcon/>}
 						level={ButtonLevel.Primary}
@@ -734,7 +733,7 @@ function NoteEditorContent(props: NoteEditorProps) {
 							});
 						}}
 					/>
-					<div style={{ flex: 1 }}></div>
+					<div className='spacer'></div>
 				</div>
 			);
 		} else {
@@ -800,6 +799,11 @@ function NoteEditorContent(props: NoteEditorProps) {
 	}
 
 	const theme = themeStyle(props.themeId);
+	const rootStyle = {
+		...styles.root,
+		'--joplins-note-column-max-width': props.contentMaxWidth ? `${props.contentMaxWidth}px` : 'none',
+		'--joplins-note-column-padding': props.contentMaxWidth ? 'calc(var(--joplin-editor-padding-left) / 2)' : 'var(--joplin-editor-padding-left)',
+	} as React.CSSProperties;
 
 	function renderConvertHtmlToMarkdown(): React.ReactNode {
 		if (!props.enableHtmlToMarkdownBanner) return null;
@@ -823,7 +827,7 @@ function NoteEditorContent(props: NoteEditorProps) {
 	}
 
 	return (
-		<div style={styles.root} onDragOver={onDragOver} onDrop={onDrop} ref={containerRef}>
+		<div style={rootStyle} onDragOver={onDragOver} onDrop={onDrop} ref={containerRef}>
 			<div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
 				{renderConvertHtmlToMarkdown()}
 				{renderResourceWatchingNotification()}

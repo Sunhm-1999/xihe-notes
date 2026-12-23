@@ -7,6 +7,12 @@ export interface NoteDropPosition {
 	targetNoteId: string;
 	edge: NoteDropEdge;
 	index: number;
+	noOp?: boolean;
+}
+
+export interface NoteDropOptions {
+	uncompletedTodosOnTop?: boolean;
+	allowNoOp?: boolean;
 }
 
 export const getNoteIdsInFolder = (listItems: ListItem[], folderId: string) => {
@@ -28,7 +34,7 @@ export const getOrderedDraggedNoteIds = (listItems: ListItem[], noteIds: string[
 	return output;
 };
 
-export const getNoteDropIndex = (orderedNoteIds: string[], draggedNoteIds: string[], targetNoteId: string, edge: NoteDropEdge) => {
+const getNoteDropIndexInfo = (orderedNoteIds: string[], draggedNoteIds: string[], targetNoteId: string, edge: NoteDropEdge) => {
 	const draggedIds = new Set(draggedNoteIds);
 	if (!draggedIds.size || draggedIds.has(targetNoteId)) return null;
 	if (!orderedNoteIds.includes(targetNoteId)) return null;
@@ -47,13 +53,29 @@ export const getNoteDropIndex = (orderedNoteIds: string[], draggedNoteIds: strin
 
 	const isNoOp = proposedOrder.length === orderedNoteIds.length
 		&& proposedOrder.every((id, index) => id === orderedNoteIds[index]);
-	if (isNoOp) return null;
 
-	if (insertionIndex === remainingNoteIds.length) return orderedNoteIds.length;
-	return orderedNoteIds.indexOf(remainingNoteIds[insertionIndex]);
+	const index = insertionIndex === remainingNoteIds.length
+		? orderedNoteIds.length
+		: orderedNoteIds.indexOf(remainingNoteIds[insertionIndex]);
+
+	return { index, noOp: isNoOp };
 };
 
-export const getNoteDropPosition = (listItems: ListItem[], draggedNoteIds: string[], targetNoteId: string, edge: NoteDropEdge): NoteDropPosition|null => {
+export const getNoteDropIndex = (orderedNoteIds: string[], draggedNoteIds: string[], targetNoteId: string, edge: NoteDropEdge) => {
+	const info = getNoteDropIndexInfo(orderedNoteIds, draggedNoteIds, targetNoteId, edge);
+	if (!info || info.noOp) return null;
+	return info.index;
+};
+
+const isUncompletedTodo = (item: NoteListItem) => !!item.note.is_todo && !item.note.todo_completed;
+
+export const getNoteDropPosition = (
+	listItems: ListItem[],
+	draggedNoteIds: string[],
+	targetNoteId: string,
+	edge: NoteDropEdge,
+	options: NoteDropOptions = {},
+): NoteDropPosition|null => {
 	const targetItem = listItems.find((item): item is NoteListItem => item.kind === ListItemType.Note && item.note.id === targetNoteId);
 	if (!targetItem) return null;
 
@@ -61,14 +83,22 @@ export const getNoteDropPosition = (listItems: ListItem[], draggedNoteIds: strin
 	const draggedItems = listItems.filter((item): item is NoteListItem => item.kind === ListItemType.Note && draggedNoteIdsSet.has(item.note.id));
 	if (draggedItems.some(item => item.folderId !== targetItem.folderId)) return null;
 
+	// insertNotesAt only reorders within the todo group of the first dragged note,
+	// so a drop into another group would land somewhere other than the indicator.
+	if (options.uncompletedTodosOnTop) {
+		const firstDraggedItem = draggedItems.find(item => item.note.id === draggedNoteIds[0]);
+		if (!firstDraggedItem || isUncompletedTodo(firstDraggedItem) !== isUncompletedTodo(targetItem)) return null;
+	}
+
 	const orderedNoteIds = getNoteIdsInFolder(listItems, targetItem.folderId);
-	const index = getNoteDropIndex(orderedNoteIds, draggedNoteIds, targetNoteId, edge);
-	if (index === null) return null;
+	const info = getNoteDropIndexInfo(orderedNoteIds, draggedNoteIds, targetNoteId, edge);
+	if (!info || (info.noOp && !options.allowNoOp)) return null;
 
 	return {
 		folderId: targetItem.folderId,
 		targetNoteId,
 		edge,
-		index,
+		index: info.index,
+		...(info.noOp ? { noOp: true } : {}),
 	};
 };

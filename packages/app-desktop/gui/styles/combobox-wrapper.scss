@@ -5,7 +5,7 @@
 		width: 50%;
 		min-width: 20em;
 		border: 1px solid var(--joplin-border-color4);
-		border-radius: 5px;
+		border-radius: var(--joplins-radius-sm);
 		margin-top: 10px;
 		display: none;
 	}
@@ -23,7 +23,7 @@
 		width: 100%;
 		box-sizing: border-box;
 		border: 1px solid var(--joplin-border-color4);
-		border-radius: 3px;
+		border-radius: var(--joplins-radius-sm);
 		font-size: var(--joplin-font-size);
 		font-family: var(--joplin-font-family);
 		color: var(--joplin-color);

@@ -7,10 +7,10 @@
 	border: none;
 	color: var(--joplin-color2);
 	background: none;
-	font-size: calc(var(--joplin-font-size) * 1.0833333);
+	font-size: var(--joplins-type-body);
 	padding-right: var(--joplin-main-padding);
 	text-align: left;
-	transition: background 0.1s;
+	transition: background-color var(--joplins-transition);
 
 	&:hover:not(.-selected) {
 		background-color: var(--joplin-background-color-hover2);
@@ -139,7 +139,8 @@
 			}
 		}
 
-		> .sidebar-cloud-file-preview {
+		> .sidebar-cloud-file-preview,
+		> .sidebar-cloud-row-delete {
 			display: inline-flex;
 			flex: 0 0 26px;
 			align-items: center;
@@ -154,15 +155,24 @@
 			color: var(--joplin-color-faded);
 			font-size: var(--joplins-icon-meta);
 			cursor: pointer;
-			opacity: 0.55;
-			transition: background-color var(--joplins-transition), color var(--joplins-transition), opacity var(--joplins-transition);
+			transition: background-color var(--joplins-transition), color var(--joplins-transition);
 
 			&:hover,
 			&:focus-visible {
 				background-color: var(--joplin-background-color-hover2);
 				color: var(--joplin-color2);
-				opacity: 1;
 			}
+		}
+
+		> .sidebar-cloud-row-delete:not(:disabled):hover,
+		> .sidebar-cloud-row-delete:not(:disabled):focus-visible {
+			color: var(--joplin-color-error2);
+			opacity: 1;
+		}
+
+		> .sidebar-cloud-row-delete:disabled {
+			cursor: default;
+			opacity: 0.4;
 		}
 	}
 

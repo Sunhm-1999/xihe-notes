@@ -6,7 +6,7 @@ import Note from '@joplin/lib/models/Note';
 import Logger from '@joplin/utils/Logger';
 import { getTrashFolderId } from '@joplin/lib/services/trash';
 import toggleHeader from './utils/toggleHeader';
-import { getNoteDropIndex, getNoteIdsInFolder, getOrderedDraggedNoteIds } from './utils/sidebarNoteOrder';
+import { getNoteDropPosition, getNoteIdsInFolder, getOrderedDraggedNoteIds } from './utils/sidebarNoteOrder';
 
 const logger = Logger.create('useOnSidebarKeyDownHandler');
 
@@ -110,10 +110,12 @@ const useOnSidebarKeyDownHandler = (props: Props) => {
 			const anchorIndex = movingUp ? selectedPositions[0] - 1 : selectedPositions[selectedPositions.length - 1] + 1;
 
 			if (anchorIndex >= 0 && anchorIndex < orderedNoteIds.length && !selectedNoteSet.has(orderedNoteIds[anchorIndex])) {
-				const index = getNoteDropIndex(orderedNoteIds, selectedNoteIds, orderedNoteIds[anchorIndex], movingUp ? 'before' : 'after');
-				if (index !== null) {
+				const position = getNoteDropPosition(listItems, selectedNoteIds, orderedNoteIds[anchorIndex], movingUp ? 'before' : 'after', {
+					uncompletedTodosOnTop: props.uncompletedTodosOnTop,
+				});
+				if (position) {
 					try {
-						await Note.insertNotesAt(folderId, selectedNoteIds, index, props.uncompletedTodosOnTop, props.showCompletedTodos);
+						await Note.insertNotesAt(folderId, selectedNoteIds, position.index, props.uncompletedTodosOnTop, props.showCompletedTodos);
 						props.onNotesReordered(folderId);
 					} catch (error) {
 						logger.error(error);

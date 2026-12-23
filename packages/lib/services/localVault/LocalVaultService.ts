@@ -1,6 +1,7 @@
 import * as chokidar from 'chokidar';
 import { Mutex } from 'async-mutex';
 import * as path from 'path';
+import * as fs from 'fs-extra';
 
 import Setting from '../../models/Setting';
 import Note from '../../models/Note';
@@ -108,6 +109,7 @@ export default class LocalVaultService {
 	}
 
 	private vaultPath_ = '';
+	private hasVaultLock_ = false;
 	private index_: VaultIndexData = emptyIndex();
 	private active_ = false;
 	private initialized_ = false;
@@ -195,9 +197,10 @@ export default class LocalVaultService {
 		eventManager.off(EventName.SettingsChange, this.onSettingsChange_);
 		await this.mutex_.runExclusive(async () => {
 			this.initialized_ = false;
+			await this.stopWatcher_();
+			await this.releaseVaultLock_();
 			this.vaultPath_ = '';
 			this.index_ = emptyIndex();
-			await this.stopWatcher_();
 			if (this.reflowTimer_) {
 				clearTimeout(this.reflowTimer_);
 				this.reflowTimer_ = null;
@@ -215,6 +218,7 @@ export default class LocalVaultService {
 
 			this.active_ = false;
 			await this.stopWatcher_();
+			await this.releaseVaultLock_();
 			this.foldersWithMissingDir_.clear();
 			this.pathMapChanged_ = false;
 
@@ -226,6 +230,11 @@ export default class LocalVaultService {
 
 			this.vaultPath_ = rtrimSlashes(desiredPath);
 			await this.ensureVaultDirs_();
+			if (!await this.acquireVaultLock_()) {
+				this.vaultPath_ = '';
+				this.index_ = emptyIndex();
+				return;
+			}
 			await this.loadIndex_();
 			await this.reconcileAll_(true);
 			this.active_ = true;
@@ -296,6 +305,70 @@ export default class LocalVaultService {
 
 	private indexPath_() {
 		return `${this.vaultPath_}/${META_DIR}/${INDEX_FILENAME}`;
+	}
+
+	private vaultLockPath_() {
+		return this.vaultPath_ ? `${this.vaultPath_}/${META_DIR}/vault.lock` : '';
+	}
+
+	private isProcessAlive_(pid: number) {
+		if (!pid) return false;
+		try {
+			process.kill(pid, 0);
+			return true;
+		} catch (error) {
+			return error.code === 'EPERM';
+		}
+	}
+
+	private async acquireVaultLock_() {
+		const lockPath = this.vaultLockPath_();
+		const writeLock = async () => {
+			try {
+				await fs.writeFile(lockPath, JSON.stringify({ pid: process.pid }), { flag: 'wx' });
+				return true;
+			} catch (error) {
+				if (error.code === 'EEXIST') return false;
+				throw error;
+			}
+		};
+
+		if (await writeLock()) {
+			this.hasVaultLock_ = true;
+			return true;
+		}
+
+		let ownerPid = 0;
+		try {
+			ownerPid = JSON.parse(await fs.readFile(lockPath, 'utf8')).pid;
+		} catch (error) {
+			ownerPid = 0;
+		}
+
+		if (this.isProcessAlive_(ownerPid)) {
+			logger.warn(`Local vault is already open in another Joplin window (PID ${ownerPid}): ${this.vaultPath_}`);
+			return false;
+		}
+
+		await fs.remove(lockPath);
+		if (await writeLock()) {
+			this.hasVaultLock_ = true;
+			return true;
+		}
+
+		return false;
+	}
+
+	private async releaseVaultLock_() {
+		if (!this.hasVaultLock_ || !this.vaultPath_) return;
+		const lockPath = this.vaultLockPath_();
+		try {
+			const lock = JSON.parse(await fs.readFile(lockPath, 'utf8'));
+			if (lock.pid === process.pid) await fs.remove(lockPath);
+		} catch (error) {
+			if (error.code !== 'ENOENT') logger.warn('Could not release local vault lock:', error);
+		}
+		this.hasVaultLock_ = false;
 	}
 
 	private async loadIndex_() {
@@ -850,7 +923,7 @@ export default class LocalVaultService {
 
 	private async reconcileNotes_() {
 		const allDbNotes = await Note.all({
-			fields: ['id', 'title', 'parent_id', 'updated_time', 'deleted_time', 'is_conflict', 'encryption_applied', 'is_locked', 'markup_language'],
+			fields: ['id', 'title', 'body', 'parent_id', 'updated_time', 'deleted_time', 'is_conflict', 'encryption_applied', 'is_locked', 'markup_language'],
 		});
 		const allDbNotesById = new Map<string, NoteEntity>();
 		for (const note of allDbNotes) allDbNotesById.set(note.id, note);
@@ -897,7 +970,9 @@ export default class LocalVaultService {
 				const fileChanged = !!entry.fileHash && !!file.contentHash && entry.fileHash !== file.contentHash;
 				const pathChanged = entry.path !== file.relPath;
 				if (dbChanged && fileChanged) {
-					await this.createConflictNote_(note);
+					if (!await this.noteContentMatchesFile_(note, file, ctx)) {
+						await this.createConflictNote_(note);
+					}
 					await this.importNoteFile_(file.relPath, ctx, file);
 					this.pathMapChanged_ = true;
 				} else if (fileChanged) {
@@ -936,6 +1011,18 @@ export default class LocalVaultService {
 			await this.importNoteFile_(file.relPath, ctx, file);
 			this.pathMapChanged_ = true;
 		}
+	}
+
+	private async noteContentMatchesFile_(note: NoteEntity, file: VaultNoteFileInfo, ctx: ImportContext): Promise<boolean> {
+		if (!file.parsed) return false;
+
+		const baseTitle = filename(basename(file.relPath));
+		const moved = this.index_.notes[note.id].path !== file.relPath;
+		const title = moved ? baseTitle : (file.parsed.metadata.title || baseTitle || _('Untitled'));
+		if (note.title !== title) return false;
+
+		const body = await this.resolveVaultLinks_(file.parsed.metadata.body || '', file.relPath, ctx);
+		return (note.body || '') === body;
 	}
 
 	private async scanVaultNoteFiles_() {

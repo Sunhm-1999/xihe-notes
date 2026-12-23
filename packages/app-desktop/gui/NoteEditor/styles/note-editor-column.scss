@@ -1,0 +1,21 @@
+.note-title-wrapper,
+.editor-status-bar,
+.note-editor-context-bar {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--joplins-note-column-max-width);
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.note-editor-context-bar {
+	display: flex;
+	align-items: center;
+	padding-left: var(--joplins-note-column-padding);
+	padding-top: var(--joplins-space-3);
+	padding-bottom: var(--joplins-space-3);
+
+	> .spacer {
+		flex: 1;
+	}
+}

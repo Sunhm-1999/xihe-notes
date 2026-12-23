@@ -185,6 +185,54 @@ export default class CloudService {
 		});
 	}
 
+	public async deleteFile(relativeKey: string) {
+		const key = relativeKey?.replace(/^\/+/, '');
+		if (!key || key.endsWith('/')) throw new Error('Invalid cloud file key');
+		await this.cos_.deleteObject({
+			Bucket: this.config_.bucket,
+			Region: this.config_.region,
+			Key: this.rootPrefix_ + key,
+		});
+	}
+
+	public async deleteFolder(relativeFolderKey: string) {
+		const folderKey = normalizeRelativePrefix(relativeFolderKey);
+		if (!folderKey) throw new Error('Invalid cloud folder key');
+
+		const fullPrefix = this.rootPrefix_ + folderKey;
+		const keys: string[] = [];
+		let marker: string = undefined;
+
+		while (true) {
+			const data = await this.cos_.getBucket({
+				Bucket: this.config_.bucket,
+				Region: this.config_.region,
+				Prefix: fullPrefix,
+				MaxKeys: 1000,
+				Marker: marker,
+			});
+
+			for (const object of data.Contents ?? []) {
+				if (object.Key.startsWith(fullPrefix)) keys.push(object.Key);
+			}
+
+			if (String(data.IsTruncated).toLowerCase() !== 'true' || !data.NextMarker) break;
+			marker = data.NextMarker;
+		}
+
+		for (let index = 0; index < keys.length; index += 1000) {
+			const result = await this.cos_.deleteMultipleObject({
+				Bucket: this.config_.bucket,
+				Region: this.config_.region,
+				Objects: keys.slice(index, index + 1000).map(Key => ({ Key })),
+				Quiet: true,
+			});
+			if (result.Error?.length) {
+				throw new Error(result.Error[0].Message || result.Error[0].Code || 'Failed to delete cloud folder');
+			}
+		}
+	}
+
 	public async moveFile(sourceKey: string, destinationFolderPrefix: string, overwrite: boolean) {
 		const source = sourceKey.replace(/^\/+/, '');
 		const destinationFolder = normalizeRelativePrefix(destinationFolderPrefix);
