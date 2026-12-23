@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useState, useEffect, useCallback, useRef, useMemo, useContext } from 'react';
 import { NoteEntity } from '@joplin/lib/services/database/types';
 import TinyMCE from './NoteBody/TinyMCE/TinyMCE';
+import ProseMirror from './NoteBody/ProseMirror/ProseMirror';
 import { connect } from 'react-redux';
 import MultiNoteActions from '../MultiNoteActions';
 import { htmlToMarkdown } from './utils';
@@ -593,7 +594,9 @@ function NoteEditorContent(props: NoteEditorProps) {
 	if (useDrawnixEditor) {
 		editor = <DrawnixEditor key={formNote.id} {...editorProps}/>;
 	} else if (builtInEditorVisible) {
-		if (props.bodyEditor === 'TinyMCE') {
+		if (props.bodyEditor === 'ProseMirror') {
+			editor = <ProseMirror key={formNote.id} {...editorProps}/>;
+		} else if (props.bodyEditor === 'TinyMCE') {
 			editor = <TinyMCE {...editorProps}/>;
 		} else if (props.bodyEditor === 'PlainText') {
 			editor = <PlainEditor {...editorProps}/>;
@@ -879,7 +882,7 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 	const windowState = stateUtils.windowStateById(state, ownProps.windowId);
 	const noteId = stateUtils.selectedNoteId(windowState);
 
-	let bodyEditor = windowState.editorCodeView ? NoteBodyEditorType.CodeMirror6 : NoteBodyEditorType.TinyMce;
+	let bodyEditor = windowState.editorCodeView ? NoteBodyEditorType.CodeMirror6 : NoteBodyEditorType.ProseMirror;
 	if (state.settings.isSafeMode) {
 		bodyEditor = NoteBodyEditorType.PlainText;
 	} else if (windowState.editorCodeView && state.settings['editor.legacyMarkdown']) {

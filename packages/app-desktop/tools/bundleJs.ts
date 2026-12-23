@@ -1,7 +1,7 @@
 import { filename, toForwardSlashes } from '@joplin/utils/path';
 import * as esbuild from 'esbuild';
 import { existsSync, readFileSync } from 'fs';
-import { writeFile } from 'fs/promises';
+import { readFile, writeFile } from 'fs/promises';
 import { dirname, join, relative } from 'path';
 
 const baseDir = dirname(__dirname);
@@ -24,6 +24,18 @@ const makeBuildContext = (entryPoint: string, renderer: boolean, addDebugStats: 
 		target: ['node20.0'],
 		mainFields: renderer ? ['browser', 'main'] : ['main'],
 		plugins: [
+			{
+				name: 'joplin--svg-icon-loader',
+				setup: build => {
+					build.onLoad({ filter: /\.svg$/ }, async args => {
+						const svg = await readFile(args.path, 'utf8');
+						return {
+							contents: `export default () => { const template = document.createElement('template'); template.innerHTML = ${JSON.stringify(svg)}; return template.content.firstElementChild; };`,
+							loader: 'js',
+						};
+					});
+				},
+			},
 			{
 				// Configures ESBuild to require(...) certain libraries that cause issues if included directly
 				// in the bundle. Some of these are transitive dependencies and so need to have relative paths

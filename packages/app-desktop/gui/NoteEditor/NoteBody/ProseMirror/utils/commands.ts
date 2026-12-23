@@ -18,6 +18,8 @@ const commandMap: Partial<Record<string, EditorCommandType>> = {
 	textSelectAll: EditorCommandType.SelectAll,
 };
 
-export const joplinCommandToProseMirrorCommand = (name: string): EditorCommandType|null => {
+const joplinCommandToProseMirrorCommand = (name: string): EditorCommandType|null => {
 	return commandMap[name] ?? null;
 };
+
+export default joplinCommandToProseMirrorCommand;

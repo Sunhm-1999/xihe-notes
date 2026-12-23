@@ -7,6 +7,7 @@ import { EditorCommandType, EditorKeymap, EditorLanguageType, EditorSettings } f
 import { applyBlockMenuItem, BlockMenuItem, getActiveTopLevelBlock } from '@joplin/editor/ProseMirror/blockMenu';
 import { themeStyle } from '@joplin/lib/theme';
 import { _ } from '@joplin/lib/locale';
+import { blur, focus } from '@joplin/lib/utils/focusHandler';
 import Setting from '@joplin/lib/models/Setting';
 import shim from '@joplin/lib/shim';
 import HtmlToMd from '@joplin/lib/HtmlToMd';
@@ -15,22 +16,9 @@ import CommandService from '@joplin/lib/services/CommandService';
 import Logger from '@joplin/utils/Logger';
 import markupRenderOptions from '../../utils/markupRenderOptions';
 import { NoteBodyEditorProps, NoteBodyEditorRef, ScrollOptions, ScrollOptionTypes } from '../../utils/types';
-import { joplinCommandToProseMirrorCommand } from './utils/commands';
+import joplinCommandToProseMirrorCommand from './utils/commands';
 
 const logger = Logger.create('ProseMirror');
-
-const menuItems: { id: BlockMenuItem; label: string }[] = [
-	{ id: BlockMenuItem.Paragraph, label: _('Paragraph') },
-	{ id: BlockMenuItem.Heading1, label: 'H1' },
-	{ id: BlockMenuItem.Heading2, label: 'H2' },
-	{ id: BlockMenuItem.Heading3, label: 'H3' },
-	{ id: BlockMenuItem.BulletList, label: _('Bulleted List') },
-	{ id: BlockMenuItem.OrderedList, label: _('Numbered List') },
-	{ id: BlockMenuItem.CheckList, label: _('To-do') },
-	{ id: BlockMenuItem.Blockquote, label: _('Quote') },
-	{ id: BlockMenuItem.CodeBlock, label: _('Code Block') },
-	{ id: BlockMenuItem.HorizontalRule, label: _('Horizontal Rule') },
-];
 
 interface BlockMenuAnchor {
 	top: number;
@@ -47,7 +35,7 @@ const createSourceCodeEditor: OnCreateCodeEditor = (parent, _language, onChange)
 	textarea.addEventListener('input', onInput);
 
 	return {
-		focus: () => textarea.focus(),
+		focus: () => focus('ProseMirror::sourceEditor', textarea),
 		remove: () => {
 			textarea.removeEventListener('input', onInput);
 			textarea.remove();
@@ -74,6 +62,8 @@ const createRendererControl = (propsRef: React.MutableRefObject<NoteBodyEditorPr
 			const markupLanguage = options.forceMarkdown ? MarkupLanguage.Markdown : props.contentMarkupLanguage;
 			return props.markupToHtml(markupLanguage, markup, markupRenderOptions({
 				bodyOnly: true,
+				splitted: false,
+				externalAssetsOnly: false,
 				resourceInfos: props.resourceInfos,
 				allowedFilePrefixes: [props.resourceDirectory],
 				noteId: props.noteId,
@@ -143,7 +133,7 @@ const useEditorSettings = (props: NoteBodyEditorProps) => {
 			indentWithTabs: true,
 			editorLabel: _('Rich Text editor'),
 		};
-	}, [props.themeId, props.disabled, props.contentMarkupLanguage, props.mathEnabled, props.tabMovesFocus, props.baseFontFamily, props.fontSize, props.contentMaxWidth]);
+	}, [props.themeId, props.disabled, props.contentMarkupLanguage, props.mathEnabled, props.tabMovesFocus, props.baseFontFamily, props.fontSize, props.contentMaxWidth, props.locale]);
 };
 
 const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEditorRef>) => {
@@ -160,6 +150,18 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 	const menuOpenRef = useRef(false);
 	const [blockAnchor, setBlockAnchor] = useState<BlockMenuAnchor|null>(null);
 	latestPropsRef.current = props;
+	const menuItems = useMemo(() => [
+		{ id: BlockMenuItem.Paragraph, label: _('Paragraph') },
+		{ id: BlockMenuItem.Heading1, label: 'H1' },
+		{ id: BlockMenuItem.Heading2, label: 'H2' },
+		{ id: BlockMenuItem.Heading3, label: 'H3' },
+		{ id: BlockMenuItem.BulletList, label: _('Bulleted List') },
+		{ id: BlockMenuItem.OrderedList, label: _('Numbered List') },
+		{ id: BlockMenuItem.CheckList, label: _('To-do') },
+		{ id: BlockMenuItem.Blockquote, label: _('Quote') },
+		{ id: BlockMenuItem.CodeBlock, label: _('Code Block') },
+		{ id: BlockMenuItem.HorizontalRule, label: _('Horizontal Rule') },
+	] as const, [props.locale]);
 
 	const refreshBlockAnchor = useCallback(() => {
 		const control = controlRef.current;
@@ -194,7 +196,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 	const closeMenu = useCallback((focusEditor: boolean) => {
 		menuOpenRef.current = false;
 		setMenuOpen(false);
-		if (focusEditor) controlRef.current?.focus();
+		if (focusEditor && controlRef.current) focus('ProseMirror::closeMenu', controlRef.current.getView().dom);
 	}, []);
 
 	const onEditorEvent = useCallback((event: EditorEvent) => {
@@ -314,7 +316,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 			content: () => controlRef.current?.getMarkup() ?? latestMarkupRef.current,
 			blurEditor: () => {
 				const active = document.activeElement;
-				if (active instanceof HTMLElement) active.blur();
+				if (active instanceof HTMLElement) blur('ProseMirror::blurEditor', active);
 			},
 			resetScroll: () => {
 				if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -343,7 +345,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 				if (!control) return false;
 
 				if (cmd.name === 'editor.focus') {
-					control.focus();
+					focus('ProseMirror::execCommand', control.getView().dom);
 					if (cmd.value?.moveCursorToStart) control.select(1, 1);
 					return true;
 				}
@@ -376,7 +378,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 		closeMenu(false);
 		if (!control) return;
 		applyBlockMenuItem(control.getView(), item);
-		control.focus();
+		focus('ProseMirror::menuItem', control.getView().dom);
 		refreshBlockAnchor();
 	};
 	const onScroll = (event: React.UIEvent<HTMLDivElement>) => {
@@ -397,7 +399,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 					<div ref={mountRef} className="note-editor-prosemirror-mount"></div>
 					{isEmpty && (
 						<div className="note-editor-prosemirror-placeholder" aria-hidden="true">
-							{_('Type "/" to insert content')}
+							{`+ ${_('Add body')}`}
 						</div>
 					)}
 					{blockAnchor && (
@@ -408,10 +410,10 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 							style={blockAnchor}
 							onMouseDown={onPlusMouseDown}
 							onClick={onPlusClick}
-							aria-label={_('Add content')}
+							aria-label={_('Add body')}
 							aria-haspopup="menu"
 							aria-expanded={menuOpen}
-							title={_('Add content')}
+							title={_('Add body')}
 						>+</button>
 					)}
 					{menuOpen && blockAnchor && (

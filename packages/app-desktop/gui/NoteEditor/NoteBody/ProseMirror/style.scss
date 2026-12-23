@@ -272,6 +272,32 @@
 	outline: 2px solid var(--joplin-text-selection-color);
 }
 
+.note-editor-prosemirror .ProseMirror-gapcursor {
+	display: none;
+	pointer-events: none;
+	position: absolute;
+}
+
+.note-editor-prosemirror .ProseMirror-gapcursor::after {
+	content: "";
+	display: block;
+	position: absolute;
+	top: -2px;
+	width: 20px;
+	border-top: 1px solid currentColor;
+	animation: pm-cursor-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes pm-cursor-blink {
+	to {
+		visibility: hidden;
+	}
+}
+
+.note-editor-prosemirror .ProseMirror-focused .ProseMirror-gapcursor {
+	display: block;
+}
+
 .note-editor-prosemirror .ProseMirror-hideselection *::selection {
 	background: transparent;
 }

@@ -1,7 +1,7 @@
 import { EditorCommandType } from '@joplin/editor/types';
-import { joplinCommandToProseMirrorCommand } from './commands';
+import joplinCommandToProseMirrorCommand from './commands';
 
-describe('joplinCommandToProseMirrorCommand', () => {
+describe('commands', () => {
 	test.each([
 		['textBold', EditorCommandType.ToggleBolded],
 		['textItalic', EditorCommandType.ToggleItalicized],

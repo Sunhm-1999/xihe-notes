@@ -2,6 +2,7 @@ import { Node } from 'prosemirror-model';
 import { EditorView, NodeView, ViewMutationRecord } from 'prosemirror-view';
 import { Plugin } from 'prosemirror-state';
 import { _ } from '@joplin/lib/locale';
+import { focus } from '@joplin/lib/utils/focusHandler';
 
 const languageOptions = [
 	['', 'Plain Text'],
@@ -61,7 +62,7 @@ class CodeBlockView implements NodeView {
 	private readonly languageSelect: HTMLSelectElement;
 	private node: Node;
 
-	public constructor(node: Node, private readonly view: EditorView, private readonly getPos: () => number|undefined) {
+	public constructor(node: Node, private readonly view: EditorView, private readonly getPos: ()=> number|undefined) {
 		this.node = node;
 		this.dom = document.createElement('div');
 		this.dom.className = 'joplin-prosemirror-code-block';
@@ -110,7 +111,7 @@ class CodeBlockView implements NodeView {
 		this.view.dispatch(
 			this.view.state.tr.setNodeAttribute(position, 'language', this.languageSelect.value),
 		);
-		this.view.focus();
+		focus('ProseMirror::codeBlockLanguage', this.view.dom);
 	};
 }
 

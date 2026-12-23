@@ -2,6 +2,7 @@ import { Command, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { lift, setBlockType, wrapIn } from 'prosemirror-commands';
 import { liftListItem } from 'prosemirror-schema-list';
+import { Node } from 'prosemirror-model';
 import schema from './schema';
 import commands from './commands/commands';
 import { EditorCommandType } from '../types';
@@ -22,7 +23,7 @@ export enum BlockMenuItem {
 export interface ActiveTopLevelBlock {
 	from: number;
 	to: number;
-	node: EditorState['doc']['firstChild'];
+	node: Node;
 }
 
 export const getActiveTopLevelBlock = (state: EditorState): ActiveTopLevelBlock|null => {
