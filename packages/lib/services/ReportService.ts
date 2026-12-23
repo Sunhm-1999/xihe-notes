@@ -274,7 +274,7 @@ export default class ReportService {
 		if (decryptionDisabledItems.length) {
 			section = { title: _('Items that cannot be decrypted'), body: [], name: 'failedDecryption', canRetryAll: false, retryAllHandler: null };
 
-			section.body.push(_('Joplin failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Joplin will no longer attempt to decrypt them.'));
+			section.body.push(_('Dewquill failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Dewquill will no longer attempt to decrypt them.'));
 
 			section.body.push('');
 

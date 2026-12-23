@@ -13,7 +13,7 @@ import getImageSourceSize from './util/getImageSourceSize';
 test.describe('main', () => {
 	test('app should launch', async ({ mainWindow }) => {
 		// A window should open with the correct title
-		expect(await mainWindow.title()).toMatch(/^Joplin/);
+		expect(await mainWindow.title()).toMatch(/^Dewquill/);
 
 		const mainPage = await new MainScreen(mainWindow).setup();
 		await mainPage.waitFor();

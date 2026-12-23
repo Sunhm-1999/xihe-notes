@@ -1371,16 +1371,16 @@ class Setting extends BaseModel {
 
 	public static sectionDescription(name: string, appType: AppType) {
 		if (name === 'markdownPlugins' && appType === AppType.Desktop) {
-			return _('These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Joplin. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.');
+			return _('These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Dewquill. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.');
 		}
 		if (name === 'general' && appType === AppType.Desktop) {
 			return _('Notes and settings are stored in: %s', toSystemSlashes(this.value('profileDir'), process.platform));
 		}
 		if (name === 'noteLock') {
-			return _('Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Joplin.');
+			return _('Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Dewquill.');
 		}
 		if (name === 'ai.tools') {
-			return _('Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Joplin\'s MCP server (if enabled).');
+			return _('Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Dewquill\'s MCP server (if enabled).');
 		}
 
 		if (this.customSections_[name] && this.customSections_[name].description) return this.customSections_[name].description;

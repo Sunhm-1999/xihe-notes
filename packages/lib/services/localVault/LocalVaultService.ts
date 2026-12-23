@@ -346,7 +346,7 @@ export default class LocalVaultService {
 		}
 
 		if (this.isProcessAlive_(ownerPid)) {
-			logger.warn(`Local vault is already open in another Joplin window (PID ${ownerPid}): ${this.vaultPath_}`);
+			logger.warn(`Local vault is already open in another Dewquill window (PID ${ownerPid}): ${this.vaultPath_}`);
 			return false;
 		}
 

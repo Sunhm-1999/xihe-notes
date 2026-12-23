@@ -59,7 +59,7 @@ const usePpkValidityChecker = (props: PpkValidityCheckerProps) => {
 			} else if (getPpkAlgorithm(props.ppk) === PublicKeyAlgorithm.RsaV1 && shim.mobilePlatform() === 'web') {
 				content = _('The key pair format is not supported on this device. Click to regenerate it.');
 			} else if (!supportsPpkAlgorithm(props.ppk)) {
-				content = _('Unknown public key format. The key may have been created by a newer version of Joplin. Update Joplin or regenerate the key pair.');
+				content = _('Unknown public key format. The key may have been created by a newer version of Dewquill. Update Dewquill or regenerate the key pair.');
 			}
 			return `❌ ${content}`;
 		}

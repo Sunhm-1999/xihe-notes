@@ -1,6 +1,6 @@
-# Welcome to Joplins
+# Welcome to Dewquill
 
-Joplins is a local-first notebook for writing and organising Markdown notes. Your notes are stored on this computer, and a copy can also be uploaded to the cloud drive.
+Dewquill is a local-first notebook for writing and organising Markdown notes. Your notes are stored on this computer, and a copy can also be uploaded to the cloud drive.
 
 ## Getting around
 

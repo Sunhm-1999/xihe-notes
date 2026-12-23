@@ -547,14 +547,14 @@ function useMenu(props: Props) {
 
 			const rootMenuFile = {
 				// Using a dummy entry for macOS here, because first menu
-				// becomes 'Joplin' and we need a menu called 'File' later.
-				label: shim.isMac() ? '&JoplinMainMenu' : _('&File'),
+				// becomes the app name and we need a menu called 'File' later.
+				label: shim.isMac() ? '&DewquillMainMenu' : _('&File'),
 				// `&` before one of the char in the label name mean, that
 				// <Alt + F> will open this menu. It's needed because electron
 				// opens the first menu on Alt press if no hotkey assigned.
 				// Issue: https://github.com/laurent22/joplin/issues/934
 				submenu: [{
-					label: _('About Joplin'),
+					label: _('About Dewquill'),
 					visible: !!shim.isMac(),
 					click: () => _showAbout(),
 				}, {
@@ -616,7 +616,7 @@ function useMenu(props: Props) {
 				},
 
 				shim.isMac() ? {
-					label: _('Hide %s', 'Joplin'),
+					label: _('Hide %s', 'Dewquill'),
 					platforms: ['darwin'],
 					accelerator: shim.isMac() && keymapService.getAccelerator('hideApp'),
 					click: () => { bridge().electronApp().hide(); },
@@ -896,7 +896,7 @@ function useMenu(props: Props) {
 						type: 'separator',
 						visible: !shim.isMac(),
 					}, {
-						label: _('About Joplin'),
+						label: _('About Dewquill'),
 						visible: !shim.isMac(),
 						click: () => _showAbout(),
 					}],

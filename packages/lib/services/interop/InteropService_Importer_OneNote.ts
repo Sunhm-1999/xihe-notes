@@ -173,7 +173,7 @@ export default class InteropService_Importer_OneNote extends InteropService_Impo
 		logger.info('Postprocessing imported content...');
 		const fileToMetadata = await this.postprocessGeneratedHtmlInFolder_(tempOutputDirectory);
 
-		logger.info('Importing HTML into Joplin');
+		logger.info('Importing HTML into Dewquill');
 		const importer = new OneNoteHtmlImporter(fileToMetadata);
 		importer.setMetadata({ fileExtensions: ['html'] });
 		importer.setLinkedFilesBaseDir(tempOutputDirectory);

@@ -406,7 +406,7 @@ export class Bridge {
 				const result = await dialog.showMessageBox(this.activeWindow(), {
 					title: _('Unknown file type'),
 					message:
-						_('Joplin doesn\'t recognise the %s extension. Opening this file could be dangerous. What would you like to do?', fileExtensionDescription),
+						_('Dewquill doesn\'t recognise the %s extension. Opening this file could be dangerous. What would you like to do?', fileExtensionDescription),
 					type: 'warning',
 					checkboxLabel: _('Always open %s files without asking.', fileExtensionDescription),
 					buttons: [

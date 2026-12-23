@@ -520,7 +520,7 @@ class MainScreenComponent extends React.Component<Props, State> {
 			);
 		} else if (this.props.shouldSwitchToAppleSiliconVersion) {
 			msg = this.renderNotificationMessage(
-				_('You are running the Intel version of Joplin on an Apple Silicon processor. Download the Apple Silicon one for better performance.'),
+				_('You are running the Intel version of Dewquill on an Apple Silicon processor. Download the Apple Silicon one for better performance.'),
 				_('Download it now'),
 				onDownloadAppleSiliconVersion,
 			);

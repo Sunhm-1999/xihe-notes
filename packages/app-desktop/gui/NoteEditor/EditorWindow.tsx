@@ -39,7 +39,7 @@ const useWindowTitle = (isNewWindow: boolean) => {
 		};
 	}
 
-	return { windowTitle: `Joplin - ${title}`, onNoteTitleChange: setTitle };
+	return { windowTitle: `Dewquill - ${title}`, onNoteTitleChange: setTitle };
 };
 
 const defaultLayout = {

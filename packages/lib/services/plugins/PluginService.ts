@@ -604,13 +604,13 @@ export default class PluginService extends BaseService {
 
 		const minVersion = minVersionForPlatform(this.appType_, manifest);
 		if (minVersion) {
-			return _('Please upgrade Joplin to version %s or later to use this plugin.', minVersion);
+			return _('Please upgrade Dewquill to version %s or later to use this plugin.', minVersion);
 		} else {
 			let platformDescription = 'Unknown';
 			if (this.appType_ === AppType.Mobile) {
-				platformDescription = _('Joplin Mobile');
+				platformDescription = _('Dewquill Mobile');
 			} else if (this.appType_ === AppType.Desktop) {
-				platformDescription = _('Joplin Desktop');
+				platformDescription = _('Dewquill Desktop');
 			}
 			return _('This plugin doesn\'t support %s.', platformDescription);
 		}

@@ -57,7 +57,7 @@ export default class KeychainServiceDriver extends KeychainServiceDriverBase {
 				} catch (e) {
 					logger.warn('Decryption of a setting failed. Corrupted data or new keychain password? Error:', e);
 					if (shim.isLinux() && Setting.value('env') === 'dev') {
-						logger.warn('If running Joplin in development mode with NodeJS installed from the Snap store, consider retrying with NodeJS installed from a different source.');
+						logger.warn('If running Dewquill in development mode with NodeJS installed from the Snap store, consider retrying with NodeJS installed from a different source.');
 					}
 				}
 			}

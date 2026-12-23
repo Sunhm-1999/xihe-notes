@@ -61,13 +61,13 @@ export default class InteropService {
 					format: 'jex',
 					fileExtensions: ['jex'],
 					sources: [FileSystemItem.File],
-					description: _('Joplin Export File'),
+					description: _('Dewquill Export File'),
 				}, () => new InteropService_Importer_Jex()),
 
 				makeImportModule({
 					format: 'raw',
 					sources: [FileSystemItem.Directory],
-					description: _('Joplin Export Directory'),
+					description: _('Dewquill Export Directory'),
 					separatorAfter: true,
 				}, () => new InteropService_Importer_Raw()),
 
@@ -165,13 +165,13 @@ export default class InteropService {
 					format: ExportModuleOutputFormat.Jex,
 					fileExtensions: ['jex'],
 					target: FileSystemItem.File,
-					description: _('Joplin Export File'),
+					description: _('Dewquill Export File'),
 				}, () => new InteropService_Exporter_Jex()),
 
 				makeExportModule({
 					format: ExportModuleOutputFormat.Raw,
 					target: FileSystemItem.Directory,
-					description: _('Joplin Export Directory'),
+					description: _('Dewquill Export Directory'),
 				}, () => new InteropService_Exporter_Raw()),
 
 				makeExportModule({

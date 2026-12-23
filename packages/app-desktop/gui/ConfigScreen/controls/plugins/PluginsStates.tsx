@@ -182,7 +182,7 @@ export default function(props: Props) {
 
 	const onInstall = useCallback(async () => {
 		const result = await bridge().showOpenDialog({
-			filters: [{ name: 'Joplin Plugin Archive', extensions: ['jpl'] }],
+			filters: [{ name: 'Dewquill Plugin Archive', extensions: ['jpl'] }],
 		});
 
 		const filePath = result && result.length ? result[0] : null;

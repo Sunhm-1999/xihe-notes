@@ -25,7 +25,7 @@ interface Props {
 const useWindowTitleManager = (screenInfo: AppScreen) => {
 	const windowTitle = useMemo(() => {
 		const devMarker = Setting.value('env') === 'dev' ? ` (DEV - ${Setting.value('profileDir')})` : '';
-		const windowTitle = [`Joplin${devMarker}`];
+		const windowTitle = [`Dewquill${devMarker}`];
 		if (screenInfo?.title) {
 			windowTitle.push(screenInfo.title());
 		}

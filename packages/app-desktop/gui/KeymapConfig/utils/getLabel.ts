@@ -19,7 +19,7 @@ const getLabel = (commandName: string): string => {
 	case 'help':
 		return _('Website and documentation');
 	case 'hideApp':
-		return _('Hide Joplin');
+		return _('Hide %s', 'Dewquill');
 	case 'minimizeWindow':
 		return _('Minimise');
 	case 'closeWindow':

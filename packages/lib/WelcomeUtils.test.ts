@@ -28,9 +28,9 @@ describe('WelcomeUtils', () => {
 	it('should create Chinese welcome notes when the locale is zh_CN', async () => {
 		const result = await WelcomeUtils.createWelcomeItems('zh_CN', WelcomeAssetPlatform.Desktop);
 		const notes = await Note.previews(result.defaultFolderId);
-		expect(notes.map(note => note.title)).toContain('1. 欢迎使用 Joplins');
+		expect(notes.map(note => note.title)).toContain('1. 欢迎使用 Dewquill');
 
-		const welcomeNote = (await Note.all()).find(note => note.title === '1. 欢迎使用 Joplins');
+		const welcomeNote = (await Note.all()).find(note => note.title === '1. 欢迎使用 Dewquill');
 		expect(welcomeNote.body).toContain('本地优先');
 	});
 });

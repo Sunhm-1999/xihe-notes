@@ -25,7 +25,7 @@ export const checkProviderIsSupported = (path: string): void => {
 	const unsupportedProviders = ['jianguoyun'];
 	for (const p of unsupportedProviders) {
 		if (pathContainsUnsupportedProvider(path, unsupportedProviders)) {
-			throw new Error(_('The WebDAV implementation of %s is incompatible with Joplin, and as such is no longer supported. Please use a different sync method.', p));
+			throw new Error(_('The WebDAV implementation of %s is incompatible with Dewquill, and as such is no longer supported. Please use a different sync method.', p));
 		}
 	}
 };

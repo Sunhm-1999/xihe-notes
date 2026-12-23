@@ -161,7 +161,7 @@ export default class ShareService {
 			// This can happen if using an outdated Joplin client, where the PPK
 			// was generated on a different device with a newer PPK implementation.
 			if (!supportsPpkAlgorithm(syncInfo.ppk)) {
-				throw new Error('The local public private key pair uses an unsupported algorithm. It may be necessary to upgrade Joplin or share from a different device.');
+				throw new Error('The local public private key pair uses an unsupported algorithm. It may be necessary to upgrade Dewquill or share from a different device.');
 			}
 
 			if (folder.master_key_id) {

@@ -1418,7 +1418,7 @@ export default class Synchronizer {
 					this.logLastRequests();
 				}
 			} else if (error.code === 'unknownItemType') {
-				this.progressReport_.errors.push(_('Unknown item type downloaded - please upgrade Joplin to the latest version'));
+				this.progressReport_.errors.push(_('Unknown item type downloaded - please upgrade Dewquill to the latest version'));
 				logger.error(error);
 			} else if (error.code === 'changedDuringSync') {
 				// We want to re-trigger the sync in this scenario

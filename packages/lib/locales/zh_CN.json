@@ -203,7 +203,7 @@
 	"A new update (%s) is available": [
 		"发现新更新（%s）可用"
 	],
-	"A system-wide keyboard shortcut that toggles the Joplin window. Works even when Joplin is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.": [
+	"A system-wide keyboard shortcut that toggles the Dewquill window. Works even when Dewquill is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.": [
 		""
 	],
 	"A3": [
@@ -221,8 +221,8 @@
 	"About": [
 		"关于"
 	],
-	"About Joplin": [
-		"关于 Joplin"
+	"About Dewquill": [
+		"关于 Dewquill"
 	],
 	"accelerator": [
 		"加速键"
@@ -1109,8 +1109,8 @@
 	"Custom order": [
 		"自定义顺序"
 	],
-	"Custom stylesheet for Joplin-wide app styles": [
-		"适用于 Joplin 全域应用样式的自定义样式表"
+	"Custom stylesheet for Dewquill-wide app styles": [
+		"适用于 Dewquill 全域应用样式的自定义样式表"
 	],
 	"Custom stylesheet for rendered Markdown": [
 		"适用于已渲染 Markdown 的自定义样式表"
@@ -1919,7 +1919,7 @@
 	"Gets or sets a config value. If [value] is not provided, it will show the value of [name]. If neither [name] nor [value] is provided, it will list the current configuration.": [
 		"读取或设置配置数值。如果 [value] 值没有提供，它将显示 [name] 值。若 [name] 与 [value] 值均未提供，它将列出当前配置。"
 	],
-	"Global shortcut to show/hide Joplin": [
+	"Global shortcut to show/hide Dewquill": [
 		""
 	],
 	"Glossary:": [
@@ -2240,20 +2240,20 @@
 	"Joplin Cloud Login": [
 		"Joplin 云登录"
 	],
-	"Joplin Desktop": [
-		"Joplin 桌面端"
+	"Dewquill Desktop": [
+		"Dewquill 桌面端"
 	],
-	"Joplin doesn't recognise the %s extension. Opening this file could be dangerous. What would you like to do?": [
-		"Joplin 无法识别 %s 扩展名。打开这个文件可能会有危险。您想怎么做？"
+	"Dewquill doesn't recognise the %s extension. Opening this file could be dangerous. What would you like to do?": [
+		"Dewquill 无法识别 %s 扩展名。打开这个文件可能会有危险。您想怎么做？"
 	],
-	"Joplin Export Directory": [
-		"Joplin 导出目录"
+	"Dewquill Export Directory": [
+		"Dewquill 导出目录"
 	],
-	"Joplin Export File": [
-		"Joplin 导出文件"
+	"Dewquill Export File": [
+		"Dewquill 导出文件"
 	],
-	"Joplin failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Joplin will no longer attempt to decrypt them.": [
-		"Joplin 多次解密这些条目失败，可能由于它们太大或已经损坏。这些条目会保留在设备上，但 Joplin 不会再尝试解密它们。"
+	"Dewquill failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Dewquill will no longer attempt to decrypt them.": [
+		"Dewquill 多次解密这些条目失败，可能由于它们太大或已经损坏。这些条目会保留在设备上，但 Dewquill 不会再尝试解密它们。"
 	],
 	"Joplin Forum": [
 		"Joplin 论坛"
@@ -2261,8 +2261,8 @@
 	"Joplin is already running.": [
 		"Joplin 正在运行。"
 	],
-	"Joplin Mobile": [
-		"Joplin 移动端"
+	"Dewquill Mobile": [
+		"Dewquill 移动端"
 	],
 	"Joplin needs your permission to access your %s account and to synchronise data with it.": [
 		""
@@ -2417,7 +2417,7 @@
 	"Lock file is already being hold. If you know that no synchronisation is taking place, you may delete the lock file at \"%s\" and resume the operation.": [
 		"锁文件已被占用。如果您确认当前未在进行任何同步，可在删除锁文件 “%s” 后继续上一步操作。"
 	],
-	"Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Joplin.": [
+	"Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Dewquill.": [
 		""
 	],
 	"Locked notes cannot be opened in an external editor": [
@@ -3137,8 +3137,8 @@
 	"Please update the license key from the [admin dashboard](%s).": [
 		""
 	],
-	"Please upgrade Joplin to version %s or later to use this plugin.": [
-		"请升级 Joplin 到 %s 或更新的版本以使用此插件。"
+	"Please upgrade Dewquill to version %s or later to use this plugin.": [
+		"请升级 Dewquill 到 %s 或更新的版本以使用此插件。"
 	],
 	"Please wait for all attachments to be downloaded and decrypted. You may also switch to %s to edit the note.": [
 		"请等待至所有附件均被下载并解密。您也可以切换到 %s 以编辑笔记。"
@@ -3800,7 +3800,7 @@
 	"Show disabled keys": [
 		"显示禁用的密钥"
 	],
-	"Show Joplin icon for note links": [
+	"Show Dewquill icon for note links": [
 		""
 	],
 	"Show monospace fonts only.": [
@@ -4325,8 +4325,8 @@
 	"The web clipper service is not enabled.": [
 		"网页剪藏服务未启用。"
 	],
-	"The WebDAV implementation of %s is incompatible with Joplin, and as such is no longer supported. Please use a different sync method.": [
-		"%s 的 WebDAV 实现与 Joplin 不兼容，因此不再受支持。请使用其他同步方法。"
+	"The WebDAV implementation of %s is incompatible with Dewquill, and as such is no longer supported. Please use a different sync method.": [
+		"%s 的 WebDAV 实现与 Dewquill 不兼容，因此不再受支持。请使用其他同步方法。"
 	],
 	"Theme": [
 		"主题"
@@ -4355,8 +4355,8 @@
 	"These items will remain on the device but will not be uploaded to the sync target. In order to find these items, either search for the title or the ID (which is displayed in brackets above).": [
 		"这些条目将保留在本设备上，但不会上传到同步目标。若需查找这些项，请搜索标题或 ID（显示在上方括号中）。"
 	],
-	"These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Joplin. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.": [
-		"这些插件为 Markdown 渲染器提供额外特性。请注意，尽管这些额外特性可能有用，但它们并非标准 Markdown 语法，因此许多功能只能在 Joplin 内运行。此外，其中的一些功能与所见即所得 (WYSIWYG) 编辑器 *不兼容*。如果您在上述 (WYSIWYG) 编辑器中打开使用了这些插件的笔记，就会丢失插件的格式。下已注明插件与所见即所得 (WYSIWYG) 编辑器兼容与否。"
+	"These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Dewquill. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.": [
+		"这些插件为 Markdown 渲染器提供额外特性。请注意，尽管这些额外特性可能有用，但它们并非标准 Markdown 语法，因此许多功能只能在 Dewquill 内运行。此外，其中的一些功能与所见即所得 (WYSIWYG) 编辑器 *不兼容*。如果您在上述 (WYSIWYG) 编辑器中打开使用了这些插件的笔记，就会丢失插件的格式。下已注明插件与所见即所得 (WYSIWYG) 编辑器兼容与否。"
 	],
 	"This allows another user to share a notebook with you, and you can then both collaborate on it. It does not however allow you to share a notebook with someone else, unless you have the feature \"%s\".": [
 		"这允许其他用户向您共享目录，然后你们可以在目录上进行协作。但它不允许您向他人共享目录，除非您拥有“%s”功能。"
@@ -4445,8 +4445,8 @@
 	"This subfolder of the trash has no notes.": [
 		"这个回收站中的子文件夹没有笔记。"
 	],
-	"This will allow Joplin to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.": [
-		"这将允许 Joplin 在后台运行，如果您经常修改和同步笔记，推荐启用该设置来减少可能的冲突。"
+	"This will allow Dewquill to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.": [
+		"这将允许 Dewquill 在后台运行，如果您经常修改和同步笔记，推荐启用该设置来减少可能的冲突。"
 	],
 	"This will open a new screen. Save your current changes?": [
 		"这将打开一个新页面。是否保存当前更改？"
@@ -4580,7 +4580,7 @@
 	"Tools": [
 		"工具"
 	],
-	"Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Joplin's MCP server (if enabled).": [
+	"Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Dewquill's MCP server (if enabled).": [
 		""
 	],
 	"Total Size": [
@@ -4652,8 +4652,8 @@
 	"Unknown flag: %s": [
 		"未知标志：%s"
 	],
-	"Unknown item type downloaded - please upgrade Joplin to the latest version": [
-		"已下载条目为未知类型，请将 Joplin 升级至最新版本"
+	"Unknown item type downloaded - please upgrade Dewquill to the latest version": [
+		"已下载条目为未知类型，请将 Dewquill 升级至最新版本"
 	],
 	"Unknown platform": [
 		"未知平台"
@@ -4691,7 +4691,7 @@
 	"Unsupported link or message: %s.\nError: %s": [
 		"不支持的链接或信息：%s.\n错误：%s"
 	],
-	"Unsupported public key format. Please check that Joplin is updated to the latest version and try again.": [
+	"Unsupported public key format. Please check that Dewquill is updated to the latest version and try again.": [
 		""
 	],
 	"Untitled": [
@@ -4949,8 +4949,8 @@
 	"You are now using the latest version of the Markdown editor.": [
 		"您现在正在使用 Markdown 编辑器的最新版本。"
 	],
-	"You are running the Intel version of Joplin on an Apple Silicon processor. Download the Apple Silicon one for better performance.": [
-		"您正在苹果芯片处理器上运行 Intel 版本的 Joplin。下载苹果芯片的版本以取得更佳性能。"
+	"You are running the Intel version of Dewquill on an Apple Silicon processor. Download the Apple Silicon one for better performance.": [
+		"您正在苹果芯片处理器上运行 Intel 版本的 Dewquill。下载苹果芯片的版本以取得更佳性能。"
 	],
 	"You currently have no notebooks.": [
 		"您当前没有目录。"
@@ -5348,8 +5348,8 @@
 	"Notes root folder": [
 		"笔记根目录"
 	],
-	"Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.": [
-		"目录和笔记以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Joplin。"
+	"Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Dewquill.": [
+		"目录和笔记以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Dewquill。"
 	],
 	"Directories map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.": [
 		"目录映射为子文件夹，笔记映射为 .md 文件。留空可禁用文件存储。修改此路径不会移动现有文件。"

@@ -1,10 +1,10 @@
-# Joplins visual system
+# Dewquill visual system
 
-This document is the working design brief for the Joplins desktop UI refresh. It records the direction chosen after the 2026-12-16 review, plus the product decisions that shape it.
+This document is the working design brief for the Dewquill desktop UI refresh. It records the direction chosen after the 2026-12-16 review, plus the product decisions that shape it.
 
 ## Direction: Grove
 
-Joplins is a local-first notebook with a cloud drive. The interface should feel like a calm, well-kept desk: crisp white working surfaces, deep evergreen ink, a restrained pale-green navigation layer, and a single citron accent that appears almost exclusively in illustrations. The memorable element is the illustration system, not a wall of cards. Everything around it stays quiet.
+Dewquill is a local-first notebook with a cloud drive. The interface should feel like a calm, well-kept desk: crisp white working surfaces, deep evergreen ink, a restrained pale-green navigation layer, and a single citron accent that appears almost exclusively in illustrations. The memorable element is the illustration system, not a wall of cards. Everything around it stays quiet.
 
 Our references are the product itself (evergreen notebooks, local files that can also live in the cloud) and the existing Joplin desktop density. We are not importing the coral/cream language of 毛球在家, not turning the app into a dark neon tool, and not introducing glass, glow or gradient decoration.
 
@@ -66,7 +66,7 @@ Page and dialog titles share the title token, weight, line height and letter spa
 
 ## Icons
 
-The main navigation, tree and object icons use an original Joplins line family in `packages/app-desktop/gui/joplinsIcons.tsx`. Generic command, menu and utility actions (import, refresh, retry, error, spinner and similar) continue to use the existing Font Awesome 5 bundle; no icon dependency is added.
+The main navigation, tree and object icons use an original Dewquill line family in `packages/app-desktop/gui/joplinsIcons.tsx`. Generic command, menu and utility actions (import, refresh, retry, error, spinner and similar) continue to use the existing Font Awesome 5 bundle; no icon dependency is added.
 
 - Grid: 20×20 view box, 1.7px rounded strokes, `currentColor`, with filled details limited to tiny leaf, bookmark and dot accents. Outline is the default navigation language, not a mix of solid and regular glyphs.
 - One icon per concept. Home is a gabled house with a small leaf; cloud drive is a cloud with page lines; notebooks group is an open book; notebook folders are a closed journal with bookmark; trash is a rounded bin; tags are an angled tag; cloud files are a page with a cloud mark; local notes are a page with bookmark and lines; todos use a rounded checkbox; new-folder, plus, collapse/expand, tree chevrons and the preview eye each have a custom glyph.
@@ -106,7 +106,7 @@ The brand asset for this phase is a small original illustration family, not a ne
 - Cloud drive and Trash start collapsed; Notes starts expanded. Expanding a folder still loads its notes lazily.
 - Expanded Cloud drive rows use the same child inset and icon column as the local note tree.
 - Keep the 30px tree density, but make navigation toggles at least 24×24 hit areas.
-- Keep the dual listing: the same file may appear under Cloud drive and under the local notebook. That is intentional. Local notes use the Joplins note glyph; cloud files use the Joplins cloud-file glyph.
+- Keep the dual listing: the same file may appear under Cloud drive and under the local notebook. That is intentional. Local notes use the Dewquill note glyph; cloud files use the Dewquill cloud-file glyph.
 - Selected states stay clear; hover is visibly different from selection and never competes with the current note. Selection is expressed by the fill plus the primary-coloured icon; do not add a second accent bar.
 - Keep the note-count contrast fix.
 
@@ -159,6 +159,6 @@ We avoid: cream + high-contrast serif + terracotta; near-black + neon; newspaper
 - Default reading mode is edit mode.
 - The read-only preview stays a separate window and reuses the main editor reading styles.
 - Original illustrations are introduced for the Home and Cloud empty states.
-- Main navigation, tree and object icons use the bespoke Joplins line family; Font Awesome remains for generic command and utility actions.
+- Main navigation, tree and object icons use the bespoke Dewquill line family; Font Awesome remains for generic command and utility actions.
 - Application-interface titles share one title face, one weight and one size per level (page 24/700, section 16/600); note-body headings remain document content.
 - The sidebar tree has no visible disclosure carets and no “Notebooks” heading above “Notes”. Cloud drive and Trash start collapsed; Notes starts expanded.

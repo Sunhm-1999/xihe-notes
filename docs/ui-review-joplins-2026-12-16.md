@@ -1,4 +1,4 @@
-# Joplins 桌面端 UI 审查
+# Dewquill 桌面端 UI 审查
 
 - 日期：2026-12-16
 - 对象：Joplin 仓库，分支 `feature/file-first-storage`，桌面端 `packages/app-desktop`
@@ -25,7 +25,7 @@ furball 的 Skill 是 Flutter 移动端规范，这里做以下映射后执行�
 - Token：使用 Joplin 的 `--joplin-*` CSS 变量与 `themeStyle`，不引入毛球在家的 AppColors，也不新增独立色板。
 - 命中尺寸：移动端 44pt 不机械套用，采用桌面端 WCAG 2.2 AA 的 24×24 最低命中，同时保留 Joplin 30px 左右的紧凑密度。
 - 图标：只使用项目现有的 Font Awesome 5，不新增图标库。
-- 品牌：本报告不把珊瑚红/奶油白/毛球插画当作 Joplins 的视觉方向，除非后续明确决定引入品牌重塑。
+- 品牌：本报告不把珊瑚红/奶油白/毛球插画当作 Dewquill 的视觉方向，除非后续明确决定引入品牌重塑。
 - 结论：沿用 Skill 的 A–I 检查项、P0/P1/P2 分级和「一个页面只花一次大胆」原则，但结论落到「先修什么、哪里值得美化」，不给出合并裁决式结论。
 
 ## 审查范围

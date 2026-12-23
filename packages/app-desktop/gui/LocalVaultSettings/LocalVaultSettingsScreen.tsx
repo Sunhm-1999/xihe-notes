@@ -81,7 +81,7 @@ const LocalVaultSettingsScreenComponent: React.FC<Props> = props => {
 			<div className="local-vault-settings-content">
 				<h2>{_('Local storage settings')}</h2>
 				<p className="description">
-					{_('Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.')}
+					{_('Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Dewquill.')}
 				</p>
 
 				<div className="settingRow">

@@ -52,7 +52,7 @@ export const KeymapConfigScreen = ({ themeId }: KeymapConfigScreenProps) => {
 		const filePath = await bridge().showOpenDialog({
 			properties: ['openFile'],
 			defaultPath: 'keymap-desktop',
-			filters: [{ name: 'Joplin Keymaps (keymap-desktop.json)', extensions: ['json'] }],
+			filters: [{ name: 'Dewquill Keymaps (keymap-desktop.json)', extensions: ['json'] }],
 		});
 
 		if (filePath && filePath.length !== 0) {
@@ -69,7 +69,7 @@ export const KeymapConfigScreen = ({ themeId }: KeymapConfigScreenProps) => {
 	const handleExport = async () => {
 		const filePath = await bridge().showSaveDialog({
 			defaultPath: 'keymap-desktop',
-			filters: [{ name: 'Joplin Keymaps (keymap-desktop.json)', extensions: ['json'] }],
+			filters: [{ name: 'Dewquill Keymaps (keymap-desktop.json)', extensions: ['json'] }],
 		});
 
 		if (filePath) {

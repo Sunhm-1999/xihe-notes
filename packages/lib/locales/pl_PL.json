@@ -217,7 +217,7 @@
 	"A new update (%s) is available": [
 		"Dostępna jest nowa aktualizacja (%s)"
 	],
-	"A system-wide keyboard shortcut that toggles the Joplin window. Works even when Joplin is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.": [
+	"A system-wide keyboard shortcut that toggles the Dewquill window. Works even when Dewquill is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.": [
 		""
 	],
 	"A3": [
@@ -235,8 +235,8 @@
 	"About": [
 		"Informacje"
 	],
-	"About Joplin": [
-		"O aplikacji Joplin"
+	"About Dewquill": [
+		"O aplikacji Dewquill"
 	],
 	"accelerator": [
 		"akcelerator"
@@ -1105,8 +1105,8 @@
 	"Custom order": [
 		"Niestandardowa kolejność"
 	],
-	"Custom stylesheet for Joplin-wide app styles": [
-		"Niestandardowy arkusz stylów dla aplikacji Joplin"
+	"Custom stylesheet for Dewquill-wide app styles": [
+		"Niestandardowy arkusz stylów dla aplikacji Dewquill"
 	],
 	"Custom TLS certificates": [
 		"Niestandardowe certyfikaty TLS"
@@ -1869,7 +1869,7 @@
 	"Gets or sets a config value. If [value] is not provided, it will show the value of [name]. If neither [name] nor [value] is provided, it will list the current configuration.": [
 		"Pobiera lub ustawia wartość konfiguracji. Jeżeli [wartość] nie jest podana, zostanie wyświetlona wartość [nazwa]. Jeżeli zarówno [nazwa], jak i [wartość] nie zostanie podana, wyświetlona zostanie lista z obecną konfiguracją."
 	],
-	"Global shortcut to show/hide Joplin": [
+	"Global shortcut to show/hide Dewquill": [
 		""
 	],
 	"Glossary:": [
@@ -2187,20 +2187,20 @@
 	"Joplin Cloud Login": [
 		"Logowanie do Joplin Cloud"
 	],
-	"Joplin Desktop": [
-		"Joplin Desktop"
+	"Dewquill Desktop": [
+		"Dewquill Desktop"
 	],
-	"Joplin doesn't recognise the %s extension. Opening this file could be dangerous. What would you like to do?": [
-		"Joplin nie rozpoznaje rozszerzenia %s. Otwarcie tego pliku może być niebezpieczne. Co chcesz zrobić?"
+	"Dewquill doesn't recognise the %s extension. Opening this file could be dangerous. What would you like to do?": [
+		"Dewquill nie rozpoznaje rozszerzenia %s. Otwarcie tego pliku może być niebezpieczne. Co chcesz zrobić?"
 	],
-	"Joplin Export Directory": [
-		"Katalog eksportu Joplin"
+	"Dewquill Export Directory": [
+		"Katalog eksportu Dewquill"
 	],
-	"Joplin Export File": [
-		"Plik eksportu Joplin"
+	"Dewquill Export File": [
+		"Plik eksportu Dewquill"
 	],
-	"Joplin failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Joplin will no longer attempt to decrypt them.": [
-		"Joplin nie był w stanie odszyfrować tych elementów wielokrotnie, prawdopodobnie dlatego, że są one uszkodzone lub zbyt duże. Elementy te pozostaną na urządzeniu, ale Joplin nie będzie już próbował ich odszyfrować."
+	"Dewquill failed to decrypt these items multiple times, possibly because they are corrupted or too large. These items will remain on the device but Dewquill will no longer attempt to decrypt them.": [
+		"Dewquill nie był w stanie odszyfrować tych elementów wielokrotnie, prawdopodobnie dlatego, że są one uszkodzone lub zbyt duże. Elementy te pozostaną na urządzeniu, ale Dewquill nie będzie już próbował ich odszyfrować."
 	],
 	"Joplin Forum": [
 		"Forum Joplin"
@@ -2208,8 +2208,8 @@
 	"Joplin is already running.": [
 		"Joplin jest już uruchomiony."
 	],
-	"Joplin Mobile": [
-		"Joplin Mobile"
+	"Dewquill Mobile": [
+		"Dewquill Mobile"
 	],
 	"Joplin needs your permission to access your %s account and to synchronise data with it.": [
 		""
@@ -2368,7 +2368,7 @@
 	"Lock file is already being hold. If you know that no synchronisation is taking place, you may delete the lock file at \"%s\" and resume the operation.": [
 		"Plik blokady jest już zajęty. Jeśli masz pewność, że nie odbywa się żadna synchronizacja, możesz usunąć plik blokady ze ścieżki „%s” i wznowić operację."
 	],
-	"Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Joplin.": [
+	"Locked notes are encrypted on this device and can only be read after entering your note lock password. The password is required again after locking or restarting Dewquill.": [
 		""
 	],
 	"Locked notes cannot be opened in an external editor": [
@@ -3062,8 +3062,8 @@
 	"Please update the license key from the [admin dashboard](%s).": [
 		""
 	],
-	"Please upgrade Joplin to version %s or later to use this plugin.": [
-		"Aby korzystać z tej wtyczki, zaktualizuj Joplin do wersji %s lub nowszej."
+	"Please upgrade Dewquill to version %s or later to use this plugin.": [
+		"Aby korzystać z tej wtyczki, zaktualizuj Dewquill do wersji %s lub nowszej."
 	],
 	"Please wait for all attachments to be downloaded and decrypted. You may also switch to %s to edit the note.": [
 		"Poczekaj, aż wszystkie załączniki zostaną pobrane i odszyfrowane. Możesz również przejść do %s, aby edytować notatkę."
@@ -3671,7 +3671,7 @@
 	"Show disabled keys": [
 		"Pokaż wyłączone klawisze"
 	],
-	"Show Joplin icon for note links": [
+	"Show Dewquill icon for note links": [
 		""
 	],
 	"Show monospace fonts only.": [
@@ -4182,8 +4182,8 @@
 	"The web clipper service is not enabled.": [
 		"Usługa Web Clipper nie jest włączona."
 	],
-	"The WebDAV implementation of %s is incompatible with Joplin, and as such is no longer supported. Please use a different sync method.": [
-		"Implementacja WebDAV dla %s jest niezgodna z aplikacją Joplin i w związku z tym nie jest już obsługiwana. Użyj innej metody synchronizacji."
+	"The WebDAV implementation of %s is incompatible with Dewquill, and as such is no longer supported. Please use a different sync method.": [
+		"Implementacja WebDAV dla %s jest niezgodna z aplikacją Dewquill i w związku z tym nie jest już obsługiwana. Użyj innej metody synchronizacji."
 	],
 	"Theme": [
 		"Motyw"
@@ -4212,8 +4212,8 @@
 	"These items will remain on the device but will not be uploaded to the sync target. In order to find these items, either search for the title or the ID (which is displayed in brackets above).": [
 		"Te elementy pozostaną na urządzeniu, ale nie zostaną przesłane do miejsca docelowego synchronizacji. Aby znaleźć te elementy, wyszukaj tytuł lub ID (wyświetlone w nawiasach powyżej)."
 	],
-	"These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Joplin. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.": [
-		"Te wtyczki usprawniają wyświetlanie Markdownu. Należy pamiętać, że chociaż funkcje te mogą być przydatne, nie są one standardowymi funkcjami Markdown, dlatego większość z nich działa tylko w Joplin. Ponadto niektóre z nich są *niekompatybilne* z edytorem WYSIWYG. Jeśli otworzysz notatkę, która korzysta z jednej z tych wtyczek w tym edytorze, utracisz formatowanie wtyczki. Poniżej wskazano, które wtyczki są kompatybilne z edytorem WYSIWYG, a które nie."
+	"These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Dewquill. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.": [
+		"Te wtyczki usprawniają wyświetlanie Markdownu. Należy pamiętać, że chociaż funkcje te mogą być przydatne, nie są one standardowymi funkcjami Markdown, dlatego większość z nich działa tylko w Dewquill. Ponadto niektóre z nich są *niekompatybilne* z edytorem WYSIWYG. Jeśli otworzysz notatkę, która korzysta z jednej z tych wtyczek w tym edytorze, utracisz formatowanie wtyczki. Poniżej wskazano, które wtyczki są kompatybilne z edytorem WYSIWYG, a które nie."
 	],
 	"This allows another user to share a notebook with you, and you can then both collaborate on it. It does not however allow you to share a notebook with someone else, unless you have the feature \"%s\".": [
 		"Dzięki temu inny użytkownik może udostępnić Ci swój notatnik, a następnie oboje możecie nad nim wspólnie pracować. Nie pozwala to jednak na udostępnienie notatnika innej osobie, chyba że posiadasz funkcję „%s”."
@@ -4313,8 +4313,8 @@
 	"This subfolder of the trash has no notes.": [
 		"Ten podfolder kosza nie zawiera żadnych notatek."
 	],
-	"This will allow Joplin to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.": [
-		"Dzięki temu Joplin będzie działać w tle. Zaleca się włączenie tej opcji, aby notatki były stale synchronizowane, co zmniejszy liczbę konfliktów."
+	"This will allow Dewquill to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.": [
+		"Dzięki temu Dewquill będzie działać w tle. Zaleca się włączenie tej opcji, aby notatki były stale synchronizowane, co zmniejszy liczbę konfliktów."
 	],
 	"This will open a new screen. Save your current changes?": [
 		"Spowoduje to otwarcie nowego ekranu. Zapisać bieżące zmiany?"
@@ -4448,7 +4448,7 @@
 	"Tools": [
 		"Narzędzia"
 	],
-	"Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Joplin's MCP server (if enabled).": [
+	"Tools and services to expose to AI. AI agents can use these tools either via the note chat panel or Dewquill's MCP server (if enabled).": [
 		""
 	],
 	"Total Size": [
@@ -4517,8 +4517,8 @@
 	"Unknown flag: %s": [
 		"Nieznana flaga: %s"
 	],
-	"Unknown item type downloaded - please upgrade Joplin to the latest version": [
-		"Pobrano nieznany typ elementu — zaktualizuj aplikację Joplin do najnowszej wersji"
+	"Unknown item type downloaded - please upgrade Dewquill to the latest version": [
+		"Pobrano nieznany typ elementu — zaktualizuj aplikację Dewquill do najnowszej wersji"
 	],
 	"Unknown platform": [
 		"Nieznana platforma"
@@ -4559,7 +4559,7 @@
 	"Unsupported link or message: %s.\nError: %s": [
 		"Nieobsługiwany link lub wiadomość: %s.\nBłąd: %s"
 	],
-	"Unsupported public key format. Please check that Joplin is updated to the latest version and try again.": [
+	"Unsupported public key format. Please check that Dewquill is updated to the latest version and try again.": [
 		""
 	],
 	"Untitled": [
@@ -4811,8 +4811,8 @@
 	"You are now using the latest version of the Markdown editor.": [
 		"Korzystasz teraz z najnowszej wersji edytora Markdown."
 	],
-	"You are running the Intel version of Joplin on an Apple Silicon processor. Download the Apple Silicon one for better performance.": [
-		"Używasz wersji Joplin dla procesorów Intel na komputerze z procesorem Apple Silicon. Pobierz wersję przeznaczoną dla procesorów Apple Silicon, aby uzyskać lepszą wydajność."
+	"You are running the Intel version of Dewquill on an Apple Silicon processor. Download the Apple Silicon one for better performance.": [
+		"Używasz wersji Dewquill dla procesorów Intel na komputerze z procesorem Apple Silicon. Pobierz wersję przeznaczoną dla procesorów Apple Silicon, aby uzyskać lepszą wydajność."
 	],
 	"You currently have no notebooks.": [
 		"Obecnie nie masz żadnych notatników."

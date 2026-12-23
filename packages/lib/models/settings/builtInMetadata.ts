@@ -1437,7 +1437,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			label: () => 'Development plugins',
 			description: () => {
 				if (shim.mobilePlatform()) {
-					return 'The path to a plugin\'s development directory. When the plugin is rebuilt, Joplin reloads the plugin automatically.';
+					return 'The path to a plugin\'s development directory. When the plugin is rebuilt, Dewquill reloads the plugin automatically.';
 				} else {
 					return 'You may add multiple plugin paths, each separated by a comma. You will need to restart the application for the changes to take effect.';
 				}
@@ -1506,7 +1506,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Desktop],
 			label: () => _('Show tray icon'),
 			description: () => {
-				return platform === 'linux' ? _('Note: Does not work in all desktop environments.') : _('This will allow Joplin to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.');
+				return platform === 'linux' ? _('Note: Does not work in all desktop environments.') : _('This will allow Dewquill to run in the background. It is recommended to enable this setting so that your notes are constantly being synchronised, thus reducing the number of conflicts.');
 			},
 			storage: SettingStorage.File,
 			isGlobal: true,
@@ -1527,8 +1527,8 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			section: 'application',
 			public: true,
 			appTypes: [AppType.Desktop],
-			label: () => _('Global shortcut to show/hide Joplin'),
-			description: () => _('A system-wide keyboard shortcut that toggles the Joplin window. Works even when Joplin is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.'),
+			label: () => _('Global shortcut to show/hide Dewquill'),
+			description: () => _('A system-wide keyboard shortcut that toggles the Dewquill window. Works even when Dewquill is not focused. Example: CommandOrControl+Shift+J. Leave empty to disable.'),
 			storage: SettingStorage.File,
 			isGlobal: true,
 			autoSave: true,
@@ -1773,7 +1773,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			type: SettingItemType.Button,
 			public: true,
 			appTypes: [AppType.Desktop],
-			label: () => _('Custom stylesheet for Joplin-wide app styles'),
+			label: () => _('Custom stylesheet for Dewquill-wide app styles'),
 			section: 'appearance',
 			advanced: true,
 			description: () => 'CSS file support is provided for your convenience, but they are advanced settings, and styles you define may break from one version to the next. If you want to use them, please know that it might require regular development work from you to keep them working. The Joplin team cannot make a commitment to keep the application HTML structure stable.',
@@ -2483,7 +2483,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			section: 'note',
 			public: true,
 			isGlobal: true,
-			label: () => _('Show Joplin icon for note links'),
+			label: () => _('Show Dewquill icon for note links'),
 			appTypes: [AppType.Desktop, AppType.Mobile],
 		},
 	} satisfies Record<string, SettingItem>;
