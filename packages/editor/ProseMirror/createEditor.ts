@@ -30,8 +30,10 @@ import detailsPlugin from './plugins/detailsPlugin';
 import tablePlugin from './plugins/tablePlugin';
 import clampPointToDocument from './utils/clampPointToDocument';
 
-interface ProseMirrorControl extends EditorControl {
+export interface ProseMirrorControl extends EditorControl {
 	getSettings(): EditorSettings;
+	getView(): EditorView;
+	getMarkup(): string;
 }
 
 
@@ -222,6 +224,12 @@ const createEditor = async (
 		},
 		getSettings: () => {
 			return settings;
+		},
+		getView: () => {
+			return view;
+		},
+		getMarkup: () => {
+			return stateToMarkup(view.state);
 		},
 		updateSettings: async (newSettings: EditorSettings) => {
 			const oldSettings = settings;
