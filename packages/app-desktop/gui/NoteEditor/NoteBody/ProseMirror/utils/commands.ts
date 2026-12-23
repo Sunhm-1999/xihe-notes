@@ -16,6 +16,8 @@ const commandMap: Partial<Record<string, EditorCommandType>> = {
 	textTable: EditorCommandType.InsertTable,
 	textCodeBlock: EditorCommandType.InsertCodeBlock,
 	textSelectAll: EditorCommandType.SelectAll,
+	'editor.undo': EditorCommandType.Undo,
+	'editor.redo': EditorCommandType.Redo,
 };
 
 const joplinCommandToProseMirrorCommand = (name: string): EditorCommandType|null => {

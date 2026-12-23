@@ -12,6 +12,8 @@ describe('commands', () => {
 		['textHeading1', EditorCommandType.ToggleHeading1],
 		['textTable', EditorCommandType.InsertTable],
 		['textCodeBlock', EditorCommandType.InsertCodeBlock],
+		['editor.undo', EditorCommandType.Undo],
+		['editor.redo', EditorCommandType.Redo],
 	])('should map %s', (input, expected) => {
 		expect(joplinCommandToProseMirrorCommand(input)).toBe(expected);
 	});
