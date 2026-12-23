@@ -63,9 +63,32 @@ const addOriginalMarkdownAttributes = (dom: Document, originalMarkup: string) =>
 	}
 };
 
+const convertRenderedCodeBlocks = (dom: Document) => {
+	for (const editable of Array.from(dom.querySelectorAll('div.joplin-editable'))) {
+		const children = Array.from(editable.children);
+		const source = children.find(child => child.tagName === 'PRE' && child.classList.contains('joplin-source'));
+		const highlighted = children.find(child => child.tagName === 'PRE' && child.classList.contains('hljs'));
+		const highlightedCode = highlighted && Array.from(highlighted.children).find(child => child.tagName === 'CODE');
+		if (!source || !highlightedCode) continue;
+
+		const pre = dom.createElement('pre');
+		pre.classList.add('joplin-code-block');
+		pre.setAttribute('data-joplin-code-language', source.getAttribute('data-joplin-language') ?? '');
+
+		const originalMarkup = editable.getAttribute('data-original-markup');
+		if (originalMarkup) pre.setAttribute('data-original-markup', originalMarkup);
+
+		const code = dom.createElement('code');
+		code.textContent = source.textContent;
+		pre.appendChild(code);
+		editable.replaceWith(pre);
+	}
+};
+
 const preprocessEditorInput = (dom: Document, originalMarkup: string) => {
 	addListSourceMapInfo(dom);
 	addOriginalMarkdownAttributes(dom, originalMarkup);
+	convertRenderedCodeBlocks(dom);
 };
 
 export default preprocessEditorInput;

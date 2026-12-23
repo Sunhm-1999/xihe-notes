@@ -98,8 +98,22 @@ const nodes = addDefaultToplevelAttributes({
 		marks: '',
 		code: true,
 		defining: true, // Preserve the node during replacement operations
-		parseDOM: [{ tag: 'pre' }],
-		toDOM: () => domOutputSpecs.pre,
+		attrs: {
+			language: { default: '', validate: 'string' },
+		},
+		parseDOM: [{
+			tag: 'pre',
+			getAttrs: node => {
+				const language = node.getAttribute('data-joplin-code-language')
+					?? node.querySelector('code')?.className.match(/(?:^|\s)language-([^\s]+)/)?.[1]
+					?? '';
+				return { language };
+			},
+		}],
+		toDOM: node => {
+			const codeAttrs = node.attrs.language ? { class: `language-${node.attrs.language}` } : {};
+			return ['pre', { class: 'code-block' }, ['code', codeAttrs, 0]];
+		},
 	},
 	blockquote: {
 		content: 'block+',

@@ -50,6 +50,7 @@ const createSerializer = () => {
 		pre_block: (node) => {
 			const result = document.createElement('pre');
 			const content = document.createElement('code');
+			if (node.attrs.language) content.classList.add(`language-${node.attrs.language}`);
 			content.appendChild(document.createTextNode(node.textContent));
 			result.appendChild(content);
 			return { dom: result };
@@ -127,6 +128,14 @@ const originalMarkupPlugin = (htmlToMarkup: (html: Node)=> string) => {
 	return {
 		plugin,
 		stateToMarkup: (state: EditorState) => {
+			if (
+				state.doc.childCount === 1
+				&& state.doc.firstChild.type === schema.nodes.paragraph
+				&& state.doc.firstChild.content.size === 0
+			) {
+				return '';
+			}
+
 			const decorations = plugin.getState(state).find();
 			// Sort the decorations in increasing order -- the documentation does not guarantee
 			// that the decorations will be returned by .find() in any particular order.
