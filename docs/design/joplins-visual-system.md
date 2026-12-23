@@ -162,3 +162,7 @@ We avoid: cream + high-contrast serif + terracotta; near-black + neon; newspaper
 - Main navigation, tree and object icons use the bespoke Dewquill line family; Font Awesome remains for generic command and utility actions.
 - Application-interface titles share one title face, one weight and one size per level (page 24/700, section 16/600); note-body headings remain document content.
 - The sidebar tree has no visible disclosure carets and no “Notebooks” heading above “Notes”. Cloud drive and Trash start collapsed; Notes starts expanded.
+
+## App icon
+
+The app mark is the Quill Nib: an ivory dewdrop on a matcha-green (`#91AC47`) rounded tile, with a nib slit ending in a golden dew hole (`#FDCE6F`) and curved feather-barb cuts on the right. The vector master is `Assets/DewquillIcon.svg`; the platform exports live in `Assets/macOs.icns`, `Assets/ImageSources/Joplin.ico`, `Assets/LinuxIcons/`, and `packages/app-desktop/build/icons/`. This brand mark is separate from the in-app line icon family.
