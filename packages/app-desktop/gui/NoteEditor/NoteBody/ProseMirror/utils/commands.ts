@@ -14,8 +14,11 @@ const commandMap: Partial<Record<string, EditorCommandType>> = {
 	textHeading4: EditorCommandType.ToggleHeading4,
 	textHeading5: EditorCommandType.ToggleHeading5,
 	textTable: EditorCommandType.InsertTable,
+	'editor.textTable': EditorCommandType.InsertTable,
 	textCodeBlock: EditorCommandType.InsertCodeBlock,
+	textHorizontalRule: EditorCommandType.InsertHorizontalRule,
 	textSelectAll: EditorCommandType.SelectAll,
+	textLink: EditorCommandType.EditLink,
 	'editor.undo': EditorCommandType.Undo,
 	'editor.redo': EditorCommandType.Redo,
 };

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ForwardedRef, forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import createEditor, { ProseMirrorControl } from '@joplin/editor/ProseMirror/createEditor';
-import { RendererControl, OnCreateCodeEditor } from '@joplin/editor/ProseMirror/types';
+import { OnCreateCodeEditor } from '@joplin/editor/ProseMirror/types';
 import { EditorEvent, EditorEventType } from '@joplin/editor/events';
 import { EditorCommandType, EditorKeymap, EditorLanguageType, EditorSettings } from '@joplin/editor/types';
 import { applyBlockMenuItem, BlockMenuItem, getActiveTopLevelBlock } from '@joplin/editor/ProseMirror/blockMenu';
@@ -10,13 +10,15 @@ import { _ } from '@joplin/lib/locale';
 import { blur, focus } from '@joplin/lib/utils/focusHandler';
 import Setting from '@joplin/lib/models/Setting';
 import shim from '@joplin/lib/shim';
-import HtmlToMd from '@joplin/lib/HtmlToMd';
+import { webUtils } from 'electron';
 import { MarkupLanguage } from '@joplin/renderer';
 import CommandService from '@joplin/lib/services/CommandService';
 import Logger from '@joplin/utils/Logger';
-import markupRenderOptions from '../../utils/markupRenderOptions';
+import { commandAttachFileToBody, getResourceFromClipboardImage } from '../../utils/resourceHandling';
+import dialogs from '../../../dialogs';
 import { NoteBodyEditorProps, NoteBodyEditorRef, ScrollOptions, ScrollOptionTypes } from '../../utils/types';
 import joplinCommandToProseMirrorCommand from './utils/commands';
+import createRendererControl from './utils/rendererControl';
 
 const logger = Logger.create('ProseMirror');
 
@@ -45,57 +47,6 @@ const createSourceCodeEditor: OnCreateCodeEditor = (parent, _language, onChange)
 		},
 		select: (from: number, to: number) => {
 			textarea.setSelectionRange(from, to);
-		},
-	};
-};
-
-const renderNodeToHtml = (node: Node) => {
-	const container = document.createElement('div');
-	container.appendChild(node.cloneNode(true));
-	return container;
-};
-
-const createRendererControl = (propsRef: React.MutableRefObject<NoteBodyEditorProps>): RendererControl => {
-	return {
-		renderMarkupToHtml: async (markup, options) => {
-			const props = propsRef.current;
-			const markupLanguage = options.forceMarkdown ? MarkupLanguage.Markdown : props.contentMarkupLanguage;
-			return props.markupToHtml(markupLanguage, markup, markupRenderOptions({
-				bodyOnly: true,
-				splitted: false,
-				externalAssetsOnly: false,
-				resourceInfos: props.resourceInfos,
-				allowedFilePrefixes: [props.resourceDirectory],
-				noteId: props.noteId,
-				mapsToLine: true,
-				useCustomPdfViewer: props.useCustomPdfViewer,
-				whiteBackgroundNoteRendering: props.whiteBackgroundNoteRendering,
-				showNoteLinkIcon: props.showNoteLinkIcon,
-				contentMaxWidth: props.contentMaxWidth || undefined,
-			}));
-		},
-		renderHtmlToMarkup: (html) => {
-			const props = propsRef.current;
-			const container = renderNodeToHtml(html);
-
-			for (const element of Array.from(container.querySelectorAll<HTMLElement>('[data-resource-id]'))) {
-				const resourceId = element.getAttribute('data-resource-id');
-				if (!resourceId) continue;
-				if (element.tagName === 'IMG') element.setAttribute('src', `:/${resourceId}`);
-				if (element.tagName === 'A') element.setAttribute('href', `:/${resourceId}`);
-			}
-
-			if (props.contentMarkupLanguage === MarkupLanguage.Html) {
-				const css = props.contentOriginalCss ? `<style>${props.contentOriginalCss}</style>\n` : '';
-				return `${css}${container.innerHTML}`;
-			}
-
-			return new HtmlToMd().parse(container.innerHTML, {
-				preserveImageTagsWithSize: true,
-				preserveNestedTables: true,
-				preserveTableStyles: true,
-				preserveColorStyles: true,
-			});
 		},
 	};
 };
@@ -133,7 +84,7 @@ const useEditorSettings = (props: NoteBodyEditorProps) => {
 			indentWithTabs: true,
 			editorLabel: _('Rich Text editor'),
 		};
-	}, [props.themeId, props.disabled, props.contentMarkupLanguage, props.mathEnabled, props.tabMovesFocus, props.baseFontFamily, props.fontSize, props.contentMaxWidth, props.locale]);
+	}, [props.themeId, props.disabled, props.contentMarkupLanguage, props.mathEnabled, props.tabMovesFocus, props.baseFontFamily, props.fontSize, props.contentMaxWidth]);
 };
 
 const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEditorRef>) => {
@@ -144,8 +95,11 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 	const controlRef = useRef<ProseMirrorControl|null>(null);
 	const latestMarkupRef = useRef(props.content);
 	const latestPropsRef = useRef(props);
+	const pendingExternalContentRef = useRef<string|null>(null);
+	const externalUpdateRunningRef = useRef(false);
 	const [editorReady, setEditorReady] = useState(false);
 	const [isEmpty, setIsEmpty] = useState(!props.content.trim());
+	const [hasFocus, setHasFocus] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuOpenRef = useRef(false);
 	const [blockAnchor, setBlockAnchor] = useState<BlockMenuAnchor|null>(null);
@@ -161,7 +115,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 		{ id: BlockMenuItem.Blockquote, label: _('Quote') },
 		{ id: BlockMenuItem.CodeBlock, label: _('Code Block') },
 		{ id: BlockMenuItem.HorizontalRule, label: _('Horizontal Rule') },
-	] as const, [props.locale]);
+	] as const, []);
 
 	const refreshBlockAnchor = useCallback(() => {
 		const control = controlRef.current;
@@ -199,6 +153,44 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 		if (focusEditor && controlRef.current) focus('ProseMirror::closeMenu', controlRef.current.getView().dom);
 	}, []);
 
+	const flushExternalContent = useCallback(() => {
+		if (externalUpdateRunningRef.current) return;
+		externalUpdateRunningRef.current = true;
+		void (async () => {
+			try {
+				while (pendingExternalContentRef.current !== null) {
+					const nextContent = pendingExternalContentRef.current;
+					pendingExternalContentRef.current = null;
+					const control = controlRef.current;
+					if (!control) break;
+					await control.updateBody(nextContent);
+				}
+			} catch (error) {
+				logger.error('Could not apply an external note update', error);
+			} finally {
+				externalUpdateRunningRef.current = false;
+			}
+
+			if (controlRef.current) {
+				refreshBlockAnchor();
+				latestPropsRef.current.onMessage({ channel: 'noteRenderComplete' });
+			}
+		})();
+	}, [refreshBlockAnchor]);
+
+	const promptForLink = useCallback(async () => {
+		const control = controlRef.current;
+		if (!control) return;
+		const { from, to } = control.getView().state.selection;
+		const selectedText = control.getView().state.doc.textBetween(from, to, '\n');
+		const url = await dialogs.prompt(_('Insert Hyperlink'));
+		if (url) {
+			control.updateLink(selectedText || url, url);
+			refreshBlockAnchor();
+		}
+		focus('ProseMirror::promptForLink', control.getView().dom);
+	}, [refreshBlockAnchor]);
+
 	const onEditorEvent = useCallback((event: EditorEvent) => {
 		const currentProps = latestPropsRef.current;
 		if (event.kind === EditorEventType.Change) {
@@ -210,6 +202,8 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 			currentProps.onCursorMotion({ markdown: event.from });
 		} else if (event.kind === EditorEventType.FollowLink) {
 			void CommandService.instance().execute('openItem', event.link);
+		} else if (event.kind === EditorEventType.EditLink) {
+			void promptForLink();
 		} else if (event.kind === EditorEventType.UpdateSearchDialog) {
 			if (event.searchState.dialogVisible !== currentProps.useLocalSearch) {
 				currentProps.setShowLocalSearch(event.searchState.dialogVisible);
@@ -219,7 +213,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 		if (event.kind === EditorEventType.Change || event.kind === EditorEventType.SelectionRangeChange) {
 			refreshBlockAnchor();
 		}
-	}, [closeMenu, refreshBlockAnchor]);
+	}, [closeMenu, refreshBlockAnchor, promptForLink]);
 
 	const settings = useEditorSettings(props);
 
@@ -230,12 +224,27 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 
 		const create = async () => {
 			try {
+				const initialText = latestPropsRef.current.content;
 				const control = await createEditor(parent, {
 					settings,
-					initialText: latestPropsRef.current.content,
+					initialText,
 					initialNoteId: latestPropsRef.current.noteId,
 					onLocalize: _,
-					onPasteFile: null,
+					onPasteFile: async file => {
+						const control = controlRef.current;
+						if (!control) return;
+						try {
+							const filePath = webUtils.getPathForFile(file);
+							const markdown = filePath
+								? await commandAttachFileToBody('', [filePath], {
+									markupLanguage: latestPropsRef.current.contentMarkupLanguage,
+								})
+								: await getResourceFromClipboardImage();
+							if (markdown) control.insertText(markdown);
+						} catch (error) {
+							logger.error('Could not paste a file into the ProseMirror editor', error);
+						}
+					},
 					onEvent: onEditorEvent,
 					onLogMessage: message => logger.debug(message),
 				}, createRendererControl(latestPropsRef), createSourceCodeEditor);
@@ -246,6 +255,16 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 				}
 
 				controlRef.current = control;
+				let loadedText = initialText;
+				while (!disposed && latestPropsRef.current.content !== loadedText) {
+					loadedText = latestPropsRef.current.content;
+					await control.updateBody(loadedText);
+				}
+				if (disposed) {
+					control.remove();
+					return;
+				}
+				latestMarkupRef.current = loadedText;
 				setEditorReady(true);
 				setIsEmpty(!latestPropsRef.current.content.trim());
 				refreshBlockAnchor();
@@ -272,17 +291,29 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 		if (props.content === latestMarkupRef.current) return;
 		latestMarkupRef.current = props.content;
 		setIsEmpty(!props.content.trim());
-		void (async () => {
-			await control.updateBody(props.content);
-			refreshBlockAnchor();
-			latestPropsRef.current.onMessage({ channel: 'noteRenderComplete' });
-		})();
-	}, [props.content, refreshBlockAnchor]);
+		pendingExternalContentRef.current = props.content;
+		flushExternalContent();
+	}, [props.content, flushExternalContent]);
 
 	useEffect(() => {
 		if (!editorReady) return;
 		void controlRef.current?.updateSettings(settings);
 	}, [settings, editorReady]);
+
+	useEffect(() => {
+		if (!editorReady) return () => {};
+		const dom = controlRef.current?.getView().dom;
+		if (!dom) return () => {};
+		const onFocus = () => setHasFocus(true);
+		const onBlur = () => setHasFocus(false);
+		dom.addEventListener('focus', onFocus);
+		dom.addEventListener('blur', onBlur);
+		setHasFocus(document.activeElement === dom);
+		return () => {
+			dom.removeEventListener('focus', onFocus);
+			dom.removeEventListener('blur', onBlur);
+		};
+	}, [editorReady]);
 
 	useEffect(() => {
 		window.addEventListener('resize', refreshBlockAnchor);
@@ -336,7 +367,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 			supportsCommand: (name: string) => {
 				const control = controlRef.current;
 				if (!control) return false;
-				if (name === 'editor.focus' || name === 'insertText') return true;
+				if (name === 'editor.focus' || name === 'insertText' || name === 'attachFile' || name === 'dropItems') return true;
 				const mapped = joplinCommandToProseMirrorCommand(name);
 				return !!mapped && !!control.supportsCommand(mapped);
 			},
@@ -351,6 +382,39 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 				}
 				if (cmd.name === 'insertText') {
 					control.insertText(cmd.value ?? '');
+					return true;
+				}
+				if (cmd.name === 'dropItems') {
+					const value = cmd.value as { type: string; markdownTags?: string[]; paths?: string[]; createFileURL?: boolean; pos?: { clientX: number; clientY: number } };
+					if (value?.pos) {
+						const target = control.getView().posAtCoords({ left: value.pos.clientX, top: value.pos.clientY });
+						if (target) control.select(target.pos, target.pos);
+					}
+					if (value?.type === 'notes') {
+						control.insertText((value.markdownTags ?? []).join('\n'));
+						return true;
+					}
+					if (value?.type === 'files') {
+						const markdown = await commandAttachFileToBody('', value.paths ?? [], {
+							createFileURL: !!value.createFileURL,
+							markupLanguage: latestPropsRef.current.contentMarkupLanguage,
+						});
+						if (markdown) control.insertText(markdown);
+						return true;
+					}
+					return false;
+				}
+				if (cmd.name === 'attachFile') {
+					const body = control.getMarkup();
+					const newBody = await commandAttachFileToBody(body, null, {
+						position: body.length,
+						markupLanguage: latestPropsRef.current.contentMarkupLanguage,
+					});
+					if (newBody && newBody !== body) {
+						latestMarkupRef.current = newBody;
+						await control.updateBody(newBody);
+						latestPropsRef.current.onChange({ changeId: null, content: newBody });
+					}
 					return true;
 				}
 
@@ -402,7 +466,7 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 							{`+ ${_('Add body')}`}
 						</div>
 					)}
-					{blockAnchor && (
+					{blockAnchor && (hasFocus || menuOpen) && (
 						<button
 							ref={plusRef}
 							type="button"

@@ -1,4 +1,4 @@
-import { Command, EditorState, TextSelection } from 'prosemirror-state';
+import { Command, EditorState, TextSelection, Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { lift, setBlockType, wrapIn } from 'prosemirror-commands';
 import { liftListItem } from 'prosemirror-schema-list';
@@ -59,6 +59,39 @@ const headingCommand = (level: number): Command => {
 	return setBlockType(schema.nodes.heading, { level });
 };
 
+const withLiftOutOfList = (command: Command): Command => {
+	return (state, dispatch, view) => {
+		const topLevelBlock = getActiveTopLevelBlock(state)?.node;
+		let listItemType: typeof schema.nodes.list_item|null = null;
+		if (topLevelBlock?.type === schema.nodes.bullet_list || topLevelBlock?.type === schema.nodes.ordered_list) {
+			listItemType = schema.nodes.list_item;
+		} else if (topLevelBlock?.type === schema.nodes.task_list) {
+			listItemType = schema.nodes.task_list_item;
+		}
+
+		if (!listItemType) return command(state, dispatch, view);
+
+		let liftTransaction: Transaction|null = null;
+		const lifted = liftListItem(listItemType)(state, transaction => {
+			liftTransaction = transaction;
+		}, view);
+		if (!lifted || !liftTransaction) return false;
+
+		const stateAfterLift = state.apply(liftTransaction);
+		let convertedTransaction: Transaction|null = null;
+		const converted = command(stateAfterLift, transaction => {
+			convertedTransaction = transaction;
+		}, view);
+		if (!converted || !convertedTransaction) return false;
+
+		if (dispatch) {
+			dispatch(liftTransaction);
+			dispatch(convertedTransaction);
+		}
+		return true;
+	};
+};
+
 const singleBlockTypeCommand = (item: BlockMenuItem): Command => {
 	switch (item) {
 	case BlockMenuItem.Paragraph:
@@ -113,7 +146,11 @@ const insertHorizontalRule: Command = (state, dispatch) => {
 
 const getCommand = (item: BlockMenuItem): Command|null => {
 	if (item === BlockMenuItem.HorizontalRule) return insertHorizontalRule;
-	return listCommands[item] ?? singleBlockTypeCommand(item);
+	if (listCommands[item]) return listCommands[item];
+
+	const command = singleBlockTypeCommand(item);
+	if (!command || item === BlockMenuItem.Paragraph) return command;
+	return withLiftOutOfList(command);
 };
 
 export const applyBlockMenuItem = (view: EditorView, item: BlockMenuItem) => {

@@ -158,7 +158,23 @@ const commands: Record<EditorCommandType, ExtendedCommand|null> = {
 	[EditorCommandType.ToggleHeading3]: toggleHeading(3),
 	[EditorCommandType.ToggleHeading4]: toggleHeading(4),
 	[EditorCommandType.ToggleHeading5]: toggleHeading(5),
-	[EditorCommandType.InsertHorizontalRule]: null,
+	[EditorCommandType.InsertHorizontalRule]: (state, dispatch) => {
+		const { $from } = state.selection;
+		if (!dispatch) return true;
+
+		// Mirrors the command used by the in-document block menu.
+		const rulePosition = $from.depth >= 1 ? $from.after(1) : state.doc.content.size;
+		const transaction = state.tr.insert(rulePosition, schema.nodes.horizontal_rule.create());
+		const nextNode = transaction.doc.nodeAt(rulePosition + 1);
+		if (nextNode?.type === schema.nodes.paragraph) {
+			transaction.setSelection(TextSelection.create(transaction.doc, rulePosition + 2));
+		} else {
+			transaction.insert(rulePosition + 1, schema.nodes.paragraph.create());
+			transaction.setSelection(TextSelection.create(transaction.doc, rulePosition + 2));
+		}
+		dispatch(transaction.scrollIntoView());
+		return true;
+	},
 	[EditorCommandType.InsertTable]: (state, dispatch, view) => {
 		if (view) {
 			// See https://github.com/ProseMirror/prosemirror-tables/issues/91

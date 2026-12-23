@@ -99,6 +99,21 @@ describe('commands', () => {
 		});
 	});
 
+	test('textHorizontalRule should insert a rule after the active block', () => {
+		const editor = createTestEditor({ html: '<p>Test</p>' });
+		selectAll(editor);
+
+		commands[EditorCommandType.InsertHorizontalRule](editor.state, editor.dispatch, editor);
+
+		expect(editor.state.doc.toJSON()).toMatchObject({
+			content: [
+				{ type: 'paragraph' },
+				{ type: 'horizontal_rule' },
+				{ type: 'paragraph' },
+			],
+		});
+	});
+
 	test.each([
 		{
 			label: 'should indent the selected paragraph',

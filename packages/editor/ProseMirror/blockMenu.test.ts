@@ -77,4 +77,17 @@ describe('blockMenu', () => {
 		expect(block.node.type.name).toBe('bullet_list');
 		expect(block.from).toBe(0);
 	});
+
+	test.each([
+		{ item: BlockMenuItem.Heading2, nodeType: 'heading' },
+		{ item: BlockMenuItem.CodeBlock, nodeType: 'pre_block' },
+		{ item: BlockMenuItem.Blockquote, nodeType: 'blockquote' },
+	])('should turn a list item into a $nodeType', ({ item, nodeType }) => {
+		const editor = createTestEditor({ html: '<ul><li><p>One</p></li></ul>' });
+		select(editor, 4);
+
+		expect(applyBlockMenuItem(editor, item)).toBe(true);
+		expect(editor.state.doc.firstChild.type.name).toBe(nodeType);
+		expect(editor.state.doc.textContent).toBe('One');
+	});
 });
