@@ -29,6 +29,7 @@ import postprocessEditorOutput from './utils/postprocessEditorOutput';
 import detailsPlugin from './plugins/detailsPlugin';
 import tablePlugin from './plugins/tablePlugin';
 import clampPointToDocument from './utils/clampPointToDocument';
+import codeBlockPlugin from './plugins/codeBlockPlugin';
 
 export interface ProseMirrorControl extends EditorControl {
 	getSettings(): EditorSettings;
@@ -96,6 +97,7 @@ const createEditor = async (
 				tablePlugin,
 				joplinEditorApiPlugin,
 				imagePlugin,
+				codeBlockPlugin(),
 			].flat(),
 		});
 
