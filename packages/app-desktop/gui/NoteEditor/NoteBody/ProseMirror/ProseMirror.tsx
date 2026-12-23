@@ -181,14 +181,22 @@ const ProseMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEdito
 	const promptForLink = useCallback(async () => {
 		const control = controlRef.current;
 		if (!control) return;
-		const { from, to } = control.getView().state.selection;
-		const selectedText = control.getView().state.doc.textBetween(from, to, '\n');
+		const view = control.getView();
+		const { from, to } = view.state.selection;
+		const selectedText = view.state.doc.textBetween(from, to, '\n');
+		let existingLinkText = '';
+		if (!selectedText) {
+			const selection = view.dom.ownerDocument.getSelection();
+			const anchor = selection?.anchorNode;
+			const anchorElement = anchor instanceof Element ? anchor : anchor?.parentElement;
+			existingLinkText = anchorElement?.closest('a')?.textContent ?? '';
+		}
 		const url = await dialogs.prompt(_('Insert Hyperlink'));
 		if (url) {
-			control.updateLink(selectedText || url, url);
+			control.updateLink(selectedText || existingLinkText || url, url);
 			refreshBlockAnchor();
 		}
-		focus('ProseMirror::promptForLink', control.getView().dom);
+		focus('ProseMirror::promptForLink', view.dom);
 	}, [refreshBlockAnchor]);
 
 	const onEditorEvent = useCallback((event: EditorEvent) => {

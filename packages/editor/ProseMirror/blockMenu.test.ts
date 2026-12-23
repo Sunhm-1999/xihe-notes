@@ -90,4 +90,17 @@ describe('blockMenu', () => {
 		expect(editor.state.doc.firstChild.type.name).toBe(nodeType);
 		expect(editor.state.doc.textContent).toBe('One');
 	});
+
+	test('should lift a nested list item out of every list before changing its type', () => {
+		const editor = createTestEditor({ html: '<ul><li><p>Outer</p><ul><li><p>Inner</p></li></ul></li></ul>' });
+		let innerTextPosition = 0;
+		editor.state.doc.descendants((node, position) => {
+			if (node.isText && node.text === 'Inner') innerTextPosition = position + 1;
+		});
+		select(editor, innerTextPosition);
+
+		expect(applyBlockMenuItem(editor, BlockMenuItem.Heading2)).toBe(true);
+		expect(editor.state.selection.$from.parent.type.name).toBe('heading');
+		expect(editor.state.selection.$from.parent.textContent).toBe('Inner');
+	});
 });

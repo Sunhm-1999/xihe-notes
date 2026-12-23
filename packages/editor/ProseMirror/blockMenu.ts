@@ -61,31 +61,38 @@ const headingCommand = (level: number): Command => {
 
 const withLiftOutOfList = (command: Command): Command => {
 	return (state, dispatch, view) => {
-		const topLevelBlock = getActiveTopLevelBlock(state)?.node;
-		let listItemType: typeof schema.nodes.list_item|null = null;
-		if (topLevelBlock?.type === schema.nodes.bullet_list || topLevelBlock?.type === schema.nodes.ordered_list) {
-			listItemType = schema.nodes.list_item;
-		} else if (topLevelBlock?.type === schema.nodes.task_list) {
-			listItemType = schema.nodes.task_list_item;
+		let currentState = state;
+		const liftTransactions: Transaction[] = [];
+
+		while (liftTransactions.length < 20) {
+			const topLevelBlock = getActiveTopLevelBlock(currentState)?.node;
+			let listItemType: typeof schema.nodes.list_item|null = null;
+			if (topLevelBlock?.type === schema.nodes.bullet_list || topLevelBlock?.type === schema.nodes.ordered_list) {
+				listItemType = schema.nodes.list_item;
+			} else if (topLevelBlock?.type === schema.nodes.task_list) {
+				listItemType = schema.nodes.task_list_item;
+			}
+			if (!listItemType) break;
+
+			let liftTransaction: Transaction|null = null;
+			const lifted = liftListItem(listItemType)(currentState, transaction => {
+				liftTransaction = transaction;
+			}, view);
+			if (!lifted || !liftTransaction) break;
+			liftTransactions.push(liftTransaction);
+			currentState = currentState.apply(liftTransaction);
 		}
 
-		if (!listItemType) return command(state, dispatch, view);
+		if (liftTransactions.length === 0) return command(state, dispatch, view);
 
-		let liftTransaction: Transaction|null = null;
-		const lifted = liftListItem(listItemType)(state, transaction => {
-			liftTransaction = transaction;
-		}, view);
-		if (!lifted || !liftTransaction) return false;
-
-		const stateAfterLift = state.apply(liftTransaction);
 		let convertedTransaction: Transaction|null = null;
-		const converted = command(stateAfterLift, transaction => {
+		const converted = command(currentState, transaction => {
 			convertedTransaction = transaction;
 		}, view);
 		if (!converted || !convertedTransaction) return false;
 
 		if (dispatch) {
-			dispatch(liftTransaction);
+			for (const transaction of liftTransactions) dispatch(transaction);
 			dispatch(convertedTransaction);
 		}
 		return true;
