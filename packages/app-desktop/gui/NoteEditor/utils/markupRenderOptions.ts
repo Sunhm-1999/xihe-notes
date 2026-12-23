@@ -3,8 +3,8 @@ import { MarkupToHtmlOptions } from './types';
 import { getGlobalSettings, ResourceInfos } from '@joplin/renderer/types';
 import Setting from '@joplin/lib/models/Setting';
 
-interface OptionOverride {
-	bodyOnly: boolean;
+interface OptionOverride extends Partial<MarkupToHtmlOptions> {
+	bodyOnly?: boolean;
 	resourceInfos?: ResourceInfos;
 	allowedFilePrefixes?: string[];
 }
