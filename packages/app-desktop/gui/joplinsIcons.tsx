@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 // Shared 20px/1.7px rounded line grid; colour comes from currentColor.
-interface IconProps {
+export interface IconProps {
 	className?: string;
 }
 
@@ -149,5 +149,59 @@ export const JoplinsEyeIcon: React.FC<IconProps> = props => {
 	return <IconBase {...props}>
 		<path d='M2.7 10s2.5-4.2 7.3-4.2S17.3 10 17.3 10s-2.5 4.2-7.3 4.2S2.7 10 2.7 10Z'/>
 		<circle cx='10' cy='10' r='2.2'/>
+	</IconBase>;
+};
+
+export const JoplinsChevronLeftIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<path d='M12.8 4.2 7 10l5.8 5.8'/>
+	</IconBase>;
+};
+
+export const JoplinsSettingsIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<path d='M3 5h4.4M12.2 5H17M3 10h4.9M11.9 10H17M3 15h5.8M13.8 15H17'/>
+		<circle cx='9.8' cy='5' r='2.1'/>
+		<circle cx='9.2' cy='10' r='2.1'/>
+		<circle cx='11.1' cy='15' r='2.1'/>
+	</IconBase>;
+};
+
+export const JoplinsAppWindowIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<rect x='2.8' y='3.4' width='14.4' height='13.2' rx='2.4'/>
+		<path d='M2.8 7.4h14.4'/>
+		<circle cx='5.5' cy='5.4' r='.7' fill='currentColor' stroke='none'/>
+	</IconBase>;
+};
+
+export const JoplinsAppearanceIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<circle cx='10' cy='10' r='3.2'/>
+		<path d='M10 2.4v1.7M10 15.9v1.7M2.4 10h1.7M15.9 10h1.7M4.6 4.6l1.2 1.2M14.2 14.2l1.2 1.2M15.4 4.6l-1.2 1.2M5.8 14.2l-1.2 1.2'/>
+	</IconBase>;
+};
+
+export const JoplinsLockIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<rect x='4.3' y='8.4' width='11.4' height='8.1' rx='2.1'/>
+		<path d='M6.9 8.4V6.5a3.1 3.1 0 0 1 6.2 0v1.9'/>
+		<circle cx='10' cy='12.3' r='1.1'/>
+		<path d='M10 13.4V15'/>
+	</IconBase>;
+};
+
+export const JoplinsEditorIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<path d='M12.8 3.8c.5-.5 1.3-.5 1.8 0l1.6 1.6c.5.5.5 1.3 0 1.8l-8.1 8.1-4.1.7.7-4.1 8.1-8.1Z'/>
+		<path d='m11.7 5.1 3.2 3.2'/>
+	</IconBase>;
+};
+
+export const JoplinsHistoryIcon: React.FC<IconProps> = props => {
+	return <IconBase {...props}>
+		<path d='M4.3 6.8A7 7 0 1 1 4 11.6'/>
+		<path d='M4.3 3.5v3.4h3.4'/>
+		<path d='M10 6.4v4.1l2.8 1.7'/>
 	</IconBase>;
 };

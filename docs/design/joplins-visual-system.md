@@ -33,6 +33,14 @@ Light and dark are both first-class. The two default themes carry the brand; the
 
 The palettes intentionally reuse Joplin's semantic theme slots (`backgroundColor*`, `color*`, `selectedColor*`, `urlColor`, `highlightedColor`, etc.) rather than adding a parallel colour API. Light and dark are implemented in `packages/lib/themes/light.ts` and `dark.ts`.
 
+### Theme selection
+
+- A fresh profile starts on the Light theme. Matching the operating system is an explicit opt-in, not the initial default.
+- Settings → Appearance shows every built-in theme as a preview tile, grouped into light and dark themes. The tiles use each theme's own surface, sidebar, text, faded-text and accent colours so the choice can be made by sight.
+- Alongside the core Light and Dark themes, the common presets are GitHub Light, GitHub Dark, One Dark, Catppuccin Latte, Catppuccin Mocha and Tokyo Night. The original Solarised, Nord, Dracula, Aritim Dark and OLED Dark themes remain available.
+- Selection is shown with a border, a stronger name and a check mark; the whole tile is a hit target with a visible keyboard focus ring. The radio inputs expose the theme name to assistive technology.
+- Enabling "Automatically switch theme to match system theme" keeps the existing preferred-light and preferred-dark controls and hides the fixed-theme picker.
+
 Rules:
 
 - Semantic colours (error / warning / success) are for state only.
@@ -117,6 +125,15 @@ The brand asset for this phase is a small original illustration family, not a ne
 - Recent notes become the main body. The first note is the content lead: 22px title, a two-line plain-text excerpt and relative time. The remaining notes use 14px titles, with notebook and relative time as quiet metadata on a second line. Full timestamps stay available as tooltips, and the repeated note icon is removed.
 - Loading is a visible status, errors have a retry, and creating/importing shows a busy state.
 - When there are no recent notes, the empty state uses the original illustration and says so plainly.
+
+### Settings
+
+- The settings rail uses the Dewquill line family for every section icon. It is a stable 240px column with a heading, search field and one top-level row per section; settings that were previously indented as children of the removed sync section are no longer indented.
+- Each settings page is a single scrolling column, max 960px wide, with the shared 24/700 page title and the existing section description directly below it. The page background is the working surface; the rail keeps the sage navigation surface and a divider.
+- Settings rows use a two-column grid: label and helper text on the left, control on the right. Helper text appears once, under its label, rather than below every sub-field. At narrow widths the row collapses to one column.
+- Inputs, selects and buttons share the 8px control radius and the 30px control height. Focused text inputs and selects use the focus outline because the global rule intentionally suppresses outlines on text inputs.
+- "Show Advanced Settings" is a quiet disclosure row using the shared chevron icons; it becomes "Hide Advanced Settings" when open. The footer carries one primary action (OK), with Apply as secondary and Back on the opposite side.
+- The general page's storage-location path belongs to its page description. Chinese copy now says that notes remain in the trash for the configured period, and the settings search placeholder is translated instead of falling back to English.
 
 ### Cloud drive
 

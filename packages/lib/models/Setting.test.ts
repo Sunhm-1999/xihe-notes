@@ -8,7 +8,9 @@ import initProfile from '../services/profileConfig/initProfile';
 import { defaultPluginSetting } from '../services/plugins/PluginService';
 import { SyncInfo } from '../services/synchronizer/syncInfoUtils';
 import getTrashFolderId from '../services/trash/getTrashFolderId';
-import { defaultLocale } from '../locale';
+import { _, defaultLocale } from '../locale';
+import { themeById } from '../theme';
+import { ThemeAppearance } from '../themes/type';
 
 async function loadSettingsFromFile(): Promise<Record<string, unknown>> {
 	return JSON.parse(await readFile(Setting.settingFilePath, 'utf8'));
@@ -46,6 +48,33 @@ describe('models/Setting', () => {
 	it('should shrink large images by default without asking', () => {
 		expect(Setting.value('imageResizing')).toBe('alwaysResize');
 		expect(Setting.enumOptionValues('imageResizing')).not.toContain('alwaysAsk');
+	});
+
+	it('should default to the light theme without automatic switching', () => {
+		expect(Setting.settingMetadata('theme').value).toBe(Setting.THEME_LIGHT);
+		expect(Setting.settingMetadata('themeAutoDetect').value).toBe(false);
+	});
+
+	it('should offer the common theme presets', () => {
+		const labels = Object.values(Setting.settingMetadata('theme').options());
+
+		expect(labels).toEqual(expect.arrayContaining([
+			_('GitHub Light'),
+			_('GitHub Dark'),
+			_('One Dark'),
+			_('Catppuccin Latte'),
+			_('Catppuccin Mocha'),
+			_('Tokyo Night'),
+		]));
+	});
+
+	it('should map every theme option to a theme', () => {
+		const themeIds = Object.keys(Setting.settingMetadata('theme').options());
+		const appearances = Object.values(ThemeAppearance);
+
+		for (const themeId of themeIds) {
+			expect(appearances).toContain(themeById(Number(themeId)).appearance);
+		}
 	});
 
 	it('should treat the legacy alwaysAsk imageResizing value as alwaysResize', async () => {

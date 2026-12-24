@@ -1,10 +1,10 @@
-import { test } from './util/test';
+import { test, expect } from './util/test';
 import MainScreen from './models/MainScreen';
 import SettingsScreen from './models/SettingsScreen';
 import activateMainMenuItem from './util/activateMainMenuItem';
 
 test.describe('simpleBackup', () => {
-	test('should have a section in settings', async ({ electronApp, startupPluginsLoaded, mainWindow }) => {
+	test('should not have a section in settings', async ({ electronApp, startupPluginsLoaded, mainWindow }) => {
 		await startupPluginsLoaded;
 
 		const mainScreen = await new MainScreen(mainWindow).setup();
@@ -18,7 +18,7 @@ test.describe('simpleBackup', () => {
 		await settingsScreen.waitFor();
 
 		const backupTab = settingsScreen.getTabLocator('Backup');
-		await backupTab.waitFor();
+		await expect(backupTab).toHaveCount(0);
 	});
 
 	test('should be possible to create a backup', async ({ electronApp, startupPluginsLoaded, mainWindow }) => {

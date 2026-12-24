@@ -26,4 +26,19 @@ describe('config-shared', () => {
 		const mobileSections = settingsSections({ device: AppType.Mobile, settings: Setting.toPlainObject() });
 		expect(mobileSections.some(section => section.name === 'sync')).toBe(true);
 	});
+
+	test('should only include supported sections in desktop settings', () => {
+		const desktopSections = settingsSections({ device: AppType.Desktop, settings: Setting.toPlainObject() });
+		const sectionNames = desktopSections.map(section => section.name);
+
+		for (const name of ['general', 'localVault', 'application', 'appearance', 'cloudDrive', 'encryption', 'editor', 'note', 'revisionService']) {
+			expect(sectionNames).toContain(name);
+		}
+		for (const name of ['ai', 'ai.tools', 'mcp', 'plugins', 'markdownPlugins', 'keymap']) {
+			expect(sectionNames).not.toContain(name);
+		}
+
+		const localVault = desktopSections.find(section => section.name === 'localVault');
+		expect(localVault.metadatas.map(md => md.key)).toEqual(['localVault.path', 'localVault.exportPath']);
+	});
 });

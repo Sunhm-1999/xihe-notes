@@ -63,7 +63,7 @@ test.describe('settings', () => {
 		// Up/Down arrows should move to the next and previous items
 		await expect(focusedItem).toHaveText('General');
 		await mainWindow.keyboard.press('ArrowDown');
-		await expect(focusedItem).toHaveText('Application');
+		await expect(focusedItem).toHaveText('Local storage');
 		await mainWindow.keyboard.press('ArrowUp');
 		await expect(focusedItem).toHaveText('General');
 
@@ -74,6 +74,8 @@ test.describe('settings', () => {
 		await mainWindow.keyboard.press('ArrowDown');
 		await mainWindow.keyboard.press('ArrowDown');
 
+		await expect(focusedItem).toHaveText('Local storage');
+		await mainWindow.keyboard.press('ArrowDown');
 		await expect(focusedItem).toHaveText('Application');
 
 		// Pressing Tab should focus the tab container

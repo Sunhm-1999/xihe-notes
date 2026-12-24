@@ -89,6 +89,12 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		const output: Record<number, string> = {};
 		output[Setting.THEME_LIGHT] = _('Light');
 		output[Setting.THEME_DARK] = _('Dark');
+		output[Setting.THEME_GITHUB_LIGHT] = _('GitHub Light');
+		output[Setting.THEME_GITHUB_DARK] = _('GitHub Dark');
+		output[Setting.THEME_ONE_DARK] = _('One Dark');
+		output[Setting.THEME_CATPPUCCIN_LATTE] = _('Catppuccin Latte');
+		output[Setting.THEME_CATPPUCCIN_MOCHA] = _('Catppuccin Mocha');
+		output[Setting.THEME_TOKYO_NIGHT] = _('Tokyo Night');
 		output[Setting.THEME_DRACULA] = _('Dracula');
 		output[Setting.THEME_SOLARIZED_LIGHT] = _('Solarised Light');
 		output[Setting.THEME_SOLARIZED_DARK] = _('Solarised Dark');
@@ -118,30 +124,30 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			value: join(homedir(), 'Joplins', 'Vault'),
 			type: SettingItemType.String,
 			public: true,
-			section: 'general',
+			section: 'localVault',
 			appTypes: [AppType.Desktop],
 			storage: SettingStorage.File,
-			show: () => false,
+			subType: SettingItemSubType.DirectoryPath,
 			filter: value => {
-				return value ? rtrimSlashes(value as string) : '';
+				return value ? rtrimSlashes((value as string).trim()) : '';
 			},
 			label: () => _('Local document storage folder'),
-			description: () => _('Directories and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.'),
+			description: () => _('Directories map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.'),
 		},
 
 		'localVault.exportPath': {
 			value: join(homedir(), 'Joplins', 'Export'),
 			type: SettingItemType.String,
 			public: true,
-			section: 'general',
+			section: 'localVault',
 			appTypes: [AppType.Desktop],
 			storage: SettingStorage.File,
-			show: () => false,
+			subType: SettingItemSubType.DirectoryPath,
 			filter: value => {
-				return value ? rtrimSlashes(value as string) : '';
+				return value ? rtrimSlashes((value as string).trim()) : '';
 			},
 			label: () => _('Default export folder'),
-			description: () => _('Folder initially selected when exporting notes.'),
+			description: () => _('Folder initially selected when exporting notes and directories.'),
 		},
 
 		'localVault.rootFolderId': {
@@ -1004,7 +1010,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 		themeAutoDetect: {
-			value: true,
+			value: false,
 			type: SettingItemType.Bool,
 			section: 'appearance',
 			appTypes: [AppType.Mobile, AppType.Desktop],

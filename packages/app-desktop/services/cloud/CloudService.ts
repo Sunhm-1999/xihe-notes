@@ -1,18 +1,8 @@
 import COS = require('cos-nodejs-sdk-v5');
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import type { CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from './types';
-import { cloudFileNameFromKey, cloudFolderNameFromKey, ensureTrailingSlash, normalizeRelativePrefix } from './CloudPathUtils';
-
-const defaultPrefix = 'joplin-notes/';
-
-interface CloudConfig {
-	secretId: string;
-	secretKey: string;
-	bucket: string;
-	region: string;
-	prefix: string;
-}
+import { cloudFileNameFromKey, cloudFolderNameFromKey, normalizeRelativePrefix } from './CloudPathUtils';
+import { CloudConfig, missingCloudConfigFields, readCloudConfig } from './CloudConfig';
+import { _ } from '@joplin/lib/locale';
 
 const isNotFoundError = (error: unknown) => {
 	const e = error as { statusCode?: number; code?: string | number; Code?: string };
@@ -29,51 +19,15 @@ export default class CloudService {
 	private readonly rootPrefix_: string;
 
 	public constructor(profileDir: string) {
-		this.config_ = CloudService.readConfig_(profileDir);
+		this.config_ = readCloudConfig(profileDir);
+		if (missingCloudConfigFields(this.config_).length) {
+			throw new Error(_('Cloud storage configuration is incomplete. Open Settings > Cloud drive to configure it.'));
+		}
 		this.rootPrefix_ = this.config_.prefix;
 		this.cos_ = new COS({
 			SecretId: this.config_.secretId,
 			SecretKey: this.config_.secretKey,
 		});
-	}
-
-	private static readConfig_(profileDir: string): CloudConfig {
-		const configPath = join(profileDir, 'cloud-config.json');
-		let rawConfig: string;
-		try {
-			rawConfig = readFileSync(configPath, 'utf8');
-		} catch (error) {
-			throw new Error(`Cannot read cloud configuration at ${configPath}`);
-		}
-
-		let parsed: Record<string, unknown>;
-		try {
-			parsed = JSON.parse(rawConfig) as Record<string, unknown>;
-		} catch (error) {
-			throw new Error(`Invalid cloud configuration at ${configPath}`);
-		}
-
-		const readString = (name: string, fallbackName?: string) => {
-			const value = parsed[name] ?? (fallbackName ? parsed[fallbackName] : undefined);
-			return typeof value === 'string' ? value.trim() : '';
-		};
-
-		const secretId = readString('secretId', 'SecretId');
-		const secretKey = readString('secretKey', 'SecretKey');
-		const bucket = readString('bucket', 'Bucket');
-		const region = readString('region', 'Region');
-		const prefix = readString('prefix') || defaultPrefix;
-		if (!secretId || !secretKey || !bucket || !region) {
-			throw new Error(`Cloud configuration at ${configPath} is missing required fields`);
-		}
-
-		return {
-			secretId,
-			secretKey,
-			bucket,
-			region,
-			prefix: ensureTrailingSlash(prefix.replace(/^\/+/, '')) || defaultPrefix,
-		};
 	}
 
 	public get rootPrefix() {

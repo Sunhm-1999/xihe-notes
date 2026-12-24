@@ -689,6 +689,12 @@
 	"Case sensitive": [
 		"大小写敏感"
 	],
+	"Catppuccin Latte": [
+		"Catppuccin Latte"
+	],
+	"Catppuccin Mocha": [
+		"Catppuccin Mocha"
+	],
 	"Certain Markdown formatting is now rendered in the editor by default. For example, **bold** will appear as actual bold text. You can change this behaviour in the \"Editor\" section of Settings.": [
 		""
 	],
@@ -1126,6 +1132,9 @@
 	],
 	"Dark": [
 		"暗色"
+	],
+	"Dark themes": [
+		"深色主题"
 	],
 	"Dashboard": [
 		"面板"
@@ -1919,6 +1928,12 @@
 	"Gets or sets a config value. If [value] is not provided, it will show the value of [name]. If neither [name] nor [value] is provided, it will list the current configuration.": [
 		"读取或设置配置数值。如果 [value] 值没有提供，它将显示 [name] 值。若 [name] 与 [value] 值均未提供，它将列出当前配置。"
 	],
+	"GitHub Light": [
+		"GitHub 亮色"
+	],
+	"GitHub Dark": [
+		"GitHub 暗色"
+	],
 	"Global shortcut to show/hide Dewquill": [
 		""
 	],
@@ -1978,6 +1993,9 @@
 	],
 	"Hide advanced": [
 		"隐藏高级的"
+	],
+	"Hide Advanced Settings": [
+		"隐藏高级选项"
 	],
 	"Hide disabled": [
 		"隐藏禁用的"
@@ -2304,7 +2322,7 @@
 		"保留笔记历史"
 	],
 	"Keep notes in the trash for": [
-		"将笔记移到回收站"
+		"回收站中的笔记保留时间"
 	],
 	"Keyboard Mode": [
 		"键盘模式"
@@ -2374,6 +2392,9 @@
 	],
 	"Light": [
 		"亮色"
+	],
+	"Light themes": [
+		"浅色主题"
 	],
 	"Like any software you install, plugins can potentially cause security issues or data loss.": [
 		"与您安装的其他任何软件一样，插件也可能导致安全问题或数据丢失。"
@@ -2717,6 +2738,9 @@
 	"No new invitations": [
 		"没有新的邀请"
 	],
+	"No matching results": [
+		"没有匹配的结果"
+	],
 	"No notebook has been specified.": [
 		"未指定目录。"
 	],
@@ -2929,6 +2953,9 @@
 	],
 	"On %s: %s": [
 		"位于 %s: %s"
+	],
+	"One Dark": [
+		"One Dark"
 	],
 	"on line": [
 		"在行"
@@ -3647,6 +3674,9 @@
 	"Search results": [
 		"搜索结果"
 	],
+	"Search settings...": [
+		"搜索设置…"
+	],
 	"Search shown": [
 		"搜索已显示"
 	],
@@ -3788,6 +3818,9 @@
 	"Show all": [
 		"显示全部"
 	],
+	"Show all results": [
+		"显示全部结果"
+	],
 	"Show checkbox completion chart in note list": [
 		""
 	],
@@ -3825,7 +3858,7 @@
 		"显示/隐藏边栏"
 	],
 	"Showing all matching settings": [
-		""
+		"显示所有匹配的设置"
 	],
 	"Shows notes for tag": [
 		"显示笔记标签"
@@ -4168,6 +4201,9 @@
 	],
 	"Text editor command": [
 		"文本编辑器命令"
+	],
+	"Tokyo Night": [
+		"Tokyo Night"
 	],
 	"The active profile cannot be deleted. Switch to a different profile and try again.": [
 		"无法删除正在使用的配置档案。请切换到另一配置档案后再次尝试。"
@@ -5225,6 +5261,9 @@
 	"Local storage settings": [
 		"本地存储设置"
 	],
+	"Local storage": [
+		"本地存储"
+	],
 	"Local document storage folder": [
 		"本地文档存储路径"
 	],
@@ -5521,6 +5560,63 @@
 	],
 	"To reorder notes, switch \"Sort notes by\" to \"Custom order\".": [
 		"要调整笔记顺序，请将“笔记排序方式”切换为“自定义顺序”。"
+	],
+	"Cloud storage settings": [
+		"云存储设置"
+	],
+	"Configure the Tencent Cloud COS storage used by the cloud drive. The settings below are saved in the cloud-config.json file in the application profile directory.": [
+		"配置云盘使用的腾讯云 COS 存储。下面的设置会保存在应用配置目录的 cloud-config.json 文件中。"
+	],
+	"Configuration file: %s": [
+		"配置文件：%s"
+	],
+	"Cloud storage is not configured yet. Fill in the fields below and save.": [
+		"云存储尚未配置。请填写下面的信息并保存。"
+	],
+	"Secret ID": [
+		"Secret ID"
+	],
+	"Secret Key": [
+		"Secret Key"
+	],
+	"Bucket": [
+		"存储桶（Bucket）"
+	],
+	"Region": [
+		"地域（Region）"
+	],
+	"For example: ap-shanghai.": [
+		"例如：ap-shanghai。"
+	],
+	"Cloud drive folder prefix": [
+		"云盘目录前缀"
+	],
+	"Files are stored under this prefix in the bucket. Leave it as joplin-notes/ unless you need a different one.": [
+		"文件会保存在存储桶的这个前缀下。通常保留 joplin-notes/ 即可。"
+	],
+	"Saving...": [
+		"正在保存…"
+	],
+	"Cloud storage settings saved.": [
+		"云存储设置已保存。"
+	],
+	"Failed to load cloud storage settings: %s": [
+		"加载云存储设置失败：%s"
+	],
+	"Failed to save cloud storage settings: %s": [
+		"保存云存储设置失败：%s"
+	],
+	"Cloud storage is not configured. Open Settings > Cloud drive to configure it.": [
+		"云存储尚未配置。请打开“设置 > 云盘”进行配置。"
+	],
+	"Cloud storage configuration is incomplete. Open Settings > Cloud drive to configure it.": [
+		"云存储配置不完整。请打开“设置 > 云盘”进行配置。"
+	],
+	"Cannot read cloud configuration at %s": [
+		"无法读取云存储配置：%s"
+	],
+	"Invalid cloud configuration at %s": [
+		"云存储配置无效：%s"
 	],
 	"Paragraph": [
 		"正文"

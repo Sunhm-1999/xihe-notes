@@ -235,6 +235,12 @@ class Setting extends BaseModel {
 	public static THEME_DRACULA = 5;
 	public static THEME_NORD = 6;
 	public static THEME_ARITIM_DARK = 7;
+	public static THEME_GITHUB_LIGHT = 8;
+	public static THEME_GITHUB_DARK = 9;
+	public static THEME_ONE_DARK = 10;
+	public static THEME_CATPPUCCIN_LATTE = 11;
+	public static THEME_CATPPUCCIN_MOCHA = 12;
+	public static THEME_TOKYO_NIGHT = 13;
 
 	public static FONT_DEFAULT = 0;
 	public static FONT_MENLO = 1;
@@ -1277,8 +1283,10 @@ class Setting extends BaseModel {
 	public static sectionOrder() {
 		return [
 			'general',
+			'localVault',
 			'application',
 			'appearance',
+			'cloudDrive',
 			'sync',
 			'encryption',
 			'noteLock',
@@ -1344,6 +1352,7 @@ class Setting extends BaseModel {
 
 	public static sectionNameToLabel(name: string) {
 		if (name === 'general') return _('General');
+		if (name === 'localVault') return _('Local storage');
 		if (name === 'sync') return _('Synchronisation');
 		if (name === 'appearance') return _('Appearance');
 		if (name === 'editor') return _('Editor');
@@ -1352,9 +1361,10 @@ class Setting extends BaseModel {
 		if (name === 'markdownPlugins') return _('Markdown');
 		if (name === 'plugins') return _('Plugins');
 		if (name === 'application') return _('Application');
-		if (name === 'revisionService') return _('Note History');
+		if (name === 'revisionService') return _('Note history');
 		if (name === 'encryption') return _('Encryption');
 		if (name === 'noteLock') return _('Note lock');
+		if (name === 'cloudDrive') return _('Cloud drive');
 		if (name === 'server') return _('Web Clipper');
 		if (name === 'keymap') return _('Keyboard Shortcuts');
 		if (name === 'joplinCloud') return _('Joplin Cloud');
@@ -1370,6 +1380,9 @@ class Setting extends BaseModel {
 	}
 
 	public static sectionDescription(name: string, appType: AppType) {
+		if (name === 'localVault' && appType === AppType.Desktop) {
+			return _('Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Dewquill.');
+		}
 		if (name === 'markdownPlugins' && appType === AppType.Desktop) {
 			return _('These plugins enhance the Markdown renderer with additional features. Please note that, while these features might be useful, they are not standard Markdown and thus most of them will only work in Dewquill. Additionally, some of them are *incompatible* with the WYSIWYG editor. If you open a note that uses one of these plugins in that editor, you will lose the plugin formatting. It is indicated below which plugins are compatible or not with the WYSIWYG editor.');
 		}
@@ -1430,6 +1443,7 @@ class Setting extends BaseModel {
 	public static sectionNameToIcon(name: string, appType: AppType) {
 		const nameToIconMap: Record<string, string> = {
 			'general': 'icon-general',
+			'localVault': 'fa fa-folder-open',
 			'sync': 'icon-sync',
 			'appearance': 'icon-appearance',
 			'editor': 'fas fa-edit',
@@ -1443,6 +1457,7 @@ class Setting extends BaseModel {
 			'noteLock': 'fa fa-lock',
 			'server': 'far fa-hand-scissors',
 			'keymap': 'fa fa-keyboard',
+			'cloudDrive': 'fa fa-cloud',
 			'joplinCloud': 'fa fa-cloud',
 			'tools': 'fa fa-toolbox',
 			'importOrExport': 'fa fa-file-export',

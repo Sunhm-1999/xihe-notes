@@ -12,6 +12,7 @@ import isSafeToOpen from './utils/isSafeToOpen';
 import { defaultWindowId } from '@joplin/lib/reducer';
 import { execCommand } from '@joplin/utils';
 import CloudService from './services/cloud/CloudService';
+import { CloudConfig, readCloudConfig, writeCloudConfig } from './services/cloud/CloudConfig';
 import type { CloudDirectoryListing } from './services/cloud/types';
 
 interface LastSelectedPath {
@@ -253,6 +254,16 @@ export class Bridge {
 
 	public async cloudList(prefix = ''): Promise<CloudDirectoryListing> {
 		return this.getCloudService_().listDirectory(prefix);
+	}
+
+	public async cloudGetConfig(): Promise<CloudConfig> {
+		return readCloudConfig(this.rootProfileDir_);
+	}
+
+	public async cloudSetConfig(config: CloudConfig): Promise<CloudConfig> {
+		const savedConfig = writeCloudConfig(this.rootProfileDir_, config);
+		this.cloudService_ = null;
+		return savedConfig;
 	}
 
 	public async cloudFileExists(key: string): Promise<boolean> {

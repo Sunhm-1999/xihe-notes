@@ -4,6 +4,7 @@ import { _ } from '@joplin/lib/locale';
 import shim, { ToastType } from '@joplin/lib/shim';
 import time from '@joplin/lib/time';
 import { focus } from '@joplin/lib/utils/focusHandler';
+import NavService from '@joplin/lib/services/NavService';
 import bridge from '../../services/bridge';
 import type { CloudDirectoryEntry, CloudDirectoryListing } from '../../services/cloud/types';
 import { cloudDragDataType, cloudParentFolderPrefix, cloudParentPrefix, isValidCloudFolderName } from '../../services/cloud/CloudPathUtils';
@@ -381,7 +382,18 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 				</div>
 			)}
 
-			{error && <div className="cloud-directory-error" role="alert">{error}</div>}
+			{error && <div className="cloud-directory-error" role="alert">
+				<span>{error}</span>
+				<button
+					type="button"
+					className="cloud-directory-error-settings"
+					onClick={() => {
+						void NavService.go('Config', { props: { defaultSection: 'cloudDrive' } });
+					}}
+				>
+					{_('Cloud storage settings')}
+				</button>
+			</div>}
 
 			<div className="cloud-directory-list" aria-label={_('Cloud drive')}>
 				<div className="cloud-directory-list-header">

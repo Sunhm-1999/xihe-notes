@@ -1,87 +1,112 @@
 .settings-sidebar {
 	display: flex;
 	background-color: var(--joplin-background-color2);
+	border-right: 1px solid var(--joplin-divider-color);
+	box-sizing: border-box;
 	flex-direction: column;
-	overflow-x: hidden;
-	overflow-y: auto;
+	flex: 0 0 240px;
+	min-width: 240px;
+	overflow: hidden;
+
+	> .heading {
+		padding: var(--joplins-space-6) var(--joplins-space-4) var(--joplins-space-2);
+		color: var(--joplin-color2);
+		font-family: var(--joplins-font-title);
+		font-size: var(--joplins-type-section);
+		font-weight: var(--joplins-section-weight);
+		line-height: var(--joplins-line-tight);
+	}
 
 	> .searchbox {
-		padding: var(--joplin-main-padding);
-		padding-bottom: calc(var(--joplin-main-padding) / 2);
+		padding: var(--joplins-space-2) var(--joplins-space-3) var(--joplins-space-3);
+	}
+
+	> .searchbox > .search-input > .field {
+		height: 32px;
+		max-height: 32px;
+		border-color: var(--joplin-divider-color);
+		border-radius: var(--joplins-radius-sm);
+		background-color: var(--joplin-background-color);
+		font-size: var(--joplins-type-body);
+	}
+
+	> .tablist {
+		flex: 1;
+		min-height: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		padding: var(--joplins-space-1) var(--joplins-space-2) var(--joplins-space-4);
 	}
 
 	> .tablist > .separator {
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: row;
-		color: var(--joplin-color2);
-		padding: var(--joplin-main-padding);
-		padding-top: calc(var(--joplin-main-padding) * 0.8);
-		padding-bottom: calc(var(--joplin-main-padding) * 0.8);
+		margin-top: var(--joplins-space-3);
+		padding: var(--joplins-space-3) var(--joplins-space-3) var(--joplins-space-2);
 		border-top: 1px solid var(--joplin-divider-color);
-		border-bottom: 1px solid var(--joplin-divider-color);
-		background-color: var(--joplin-selected-color2);
-		font-size: var(--joplin-font-size);
+		color: var(--joplin-color3);
+		font-family: var(--joplins-font-title);
+		font-size: var(--joplins-type-meta);
+		font-weight: var(--joplins-section-weight);
 	}
 
 	> .tablist > .item {
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: row;
+		align-items: center;
+		gap: var(--joplins-space-3);
 		width: 100%;
+		min-height: 36px;
+		margin: 1px 0;
 		border: none;
-		padding: var(--joplin-main-padding);
+		border-radius: var(--joplins-radius-sm);
+		padding: var(--joplins-space-2) var(--joplins-space-3);
 		background: none;
-		transition: 0.1s;
+		color: var(--joplin-color2);
+		transition: background-color var(--joplins-transition), color var(--joplins-transition);
 		text-align: left;
 		cursor: default;
-		font-family: inherit;
-		font-size: inherit;
-
-		&.sub {
-			padding-left: 35px;
-		}
+		font: inherit;
 
 		&.selected {
 			background: var(--joplin-selected-color2);
-			opacity: 1;
+			font-weight: 600;
 
 			> .icon {
-				color: var(--joplin-color2);
-			}
-
-			> .label {
-				color: var(--joplin-color2);
+				color: var(--joplin-url-color);
 			}
 		}
 
-		&:not(.selected):not(.disabled) {
-			opacity: 0.8;
-		}
-
-		&:hover:not(.disabled) {
+		&:hover:not(.disabled):not(.selected) {
 			background-color: var(--joplin-background-color-hover2);
 		}
 
+		&:active:not(.disabled) {
+			background-color: var(--joplin-selected-color2);
+		}
+
 		&.disabled {
-			opacity: 0.3;
-			cursor: not-allowed;
+			opacity: 0.4;
 		}
 
 		> .icon {
-			font-size: calc(var(--joplin-font-size) * 1.4);
-			color: var(--joplin-color2);
-			margin-right: calc(var(--joplin-main-padding) / 1.5);
+			font-size: var(--joplins-icon-section);
+			color: var(--joplin-color3);
 		}
 
 		> .label {
-			font-size: calc(var(--joplin-font-size) * 1.2);
-			font-weight: 500;
-			color: var(--joplin-color2);
-			white-space: nowrap;
+			min-width: 0;
 			display: flex;
 			flex: 1;
 			align-items: center;
+			overflow: hidden;
+			color: var(--joplin-color2);
+			font-size: var(--joplins-type-row-title);
+			font-weight: inherit;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 			user-select: none;
 
 			> mark {

@@ -6,8 +6,10 @@ import bridge from '../../services/bridge';
 import Setting, { AppType, SettingMetadataSection, SettingValueType } from '@joplin/lib/models/Setting';
 import { AppState } from '../../app.reducer';
 import EncryptionConfigScreen from '../EncryptionConfigScreen/EncryptionConfigScreen';
+import CloudDriveConfigScreen from '../CloudDriveConfigScreen/CloudDriveConfigScreen';
 import NoteLockSettings from './controls/NoteLockSettings';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 import { connect } from 'react-redux';
 import { themeStyle } from '@joplin/lib/theme';
 import * as shared from '@joplin/lib/components/shared/config/config-shared.js';
@@ -22,6 +24,7 @@ import SettingComponent, { UpdateSettingValueEvent } from './controls/SettingCom
 import shim, { MessageBoxType } from '@joplin/lib/shim';
 import { OnChangeEvent } from '../lib/SearchInput/SearchInput';
 import highlightSearchText from './searchHighlight';
+import SettingsSectionIcon from './SettingsSectionIcon';
 
 
 interface Font {
@@ -83,8 +86,10 @@ class ConfigScreenComponent extends React.Component<any, any> {
 
 	public async componentDidMount() {
 		if (this.props.defaultSection) {
-			this.setState({ selectedSectionName: this.props.defaultSection }, () => {
-				void this.switchSection(this.props.defaultSection);
+			const sections = shared.settingsSections({ device: AppType.Desktop, settings: this.state.settings });
+			const defaultSection = sections.some(section => section.name === this.props.defaultSection) ? this.props.defaultSection : 'general';
+			this.setState({ selectedSectionName: defaultSection }, () => {
+				void this.switchSection(defaultSection);
 			});
 		}
 
@@ -118,6 +123,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 	public screenFromName(screenName: string) {
 		if (screenName === 'encryption') return <EncryptionConfigScreen/>;
 		if (screenName === 'keymap') return <KeymapConfigScreen themeId={this.props.themeId}/>;
+		if (screenName === 'cloudDrive') return <CloudDriveConfigScreen/>;
 
 		throw new Error(`Invalid screen name: ${screenName}`);
 	}
@@ -139,7 +145,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 					},
 				);
 				if (answer === 0) {
-					await shared.saveSettings(this);
+					await this.saveSettings_();
 				}
 			}
 		}
@@ -165,12 +171,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		const description = Setting.sectionDescription(section.name, AppType.Desktop);
 		if (!description) return null;
 
-		const theme = themeStyle(this.props.themeId);
-		return (
-			<div style={{ ...theme.textStyle, marginBottom: 15 }}>
-				{description}
-			</div>
-		);
+		return <div className='settings-page-description'>{description}</div>;
 	}
 
 	public sectionToComponent(key: string, section: SettingMetadataSection, settings: Record<string, unknown>, selected: boolean) {
@@ -191,22 +192,6 @@ class ConfigScreenComponent extends React.Component<any, any> {
 
 		const settingComps = createSettingComponents(false);
 		const advancedSettingComps = createSettingComponents(true);
-
-		const sectionWidths: Record<string, string> = {
-			plugins: '100%',
-		};
-
-		const sectionStyle: React.CSSProperties = {
-			marginTop: 20,
-			marginBottom: 20,
-			maxWidth: sectionWidths[section.name] ? sectionWidths[section.name] : 640,
-		};
-
-		if (!selected) sectionStyle.display = 'none';
-
-		if (section.name === 'general') {
-			sectionStyle.borderTopWidth = 0;
-		}
 
 		if (section.name === 'ai' && settings['ai.enabled']) {
 			const messages = shared.checkAiConfigMessages(this);
@@ -248,14 +233,21 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		}
 
 		return (
-			<div key={key} style={sectionStyle}>
-				{this.renderSectionDescription(section)}
-				<div>{settingComps}</div>
+			<div key={key} className={`settings-page-section ${searchMode ? '-search' : ''} ${selected ? '' : '-hidden'}`}>
+				{!searchMode && !section.isScreen ? (
+					<header className='settings-page-header'>
+						<h1 className='settings-page-title'>{Setting.sectionNameToLabel(section.name)}</h1>
+						{this.renderSectionDescription(section)}
+					</header>
+				) : null}
+				{searchMode ? this.renderSectionDescription(section) : null}
+				<div className='setting-rows'>{settingComps}</div>
 				{advancedSettingsButton}
 				<div
 					style={advancedSettingsSectionStyle}
 					id={advancedSettingsGroupId}
 					role='group'
+					className='setting-rows'
 				>{advancedSettingComps}</div>
 			</div>
 		);
@@ -307,15 +299,45 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		}
 	}
 
-	public async onApplyClick() {
+	private async applyLocalVaultSettings_(changedSettingKeys: string[]) {
+		if (!changedSettingKeys.includes('localVault.path') && !changedSettingKeys.includes('localVault.exportPath')) return;
+
+		try {
+			const vaultPath = String(Setting.value('localVault.path') || '').trim();
+			const exportPath = String(Setting.value('localVault.exportPath') || '').trim();
+			if (vaultPath) await shim.fsDriver().mkdir(vaultPath);
+			if (exportPath) await shim.fsDriver().mkdir(exportPath);
+
+			if (changedSettingKeys.includes('localVault.path')) {
+				await LocalVaultService.instance().reload();
+				const rootFolderId = await LocalVaultService.instance().prepareNotesRoot();
+				if (rootFolderId) {
+					this.props.dispatch({ type: 'ROOT_FOLDER_SET', id: rootFolderId });
+				}
+			}
+		} catch (error) {
+			bridge().showErrorMessageBox(error.message);
+		}
+	}
+
+	private async saveSettings_() {
+		const changedSettingKeys = this.state.changedSettingKeys.slice();
 		const done = await shared.saveSettings(this);
+		if (!done) return false;
+
+		await this.applyLocalVaultSettings_(changedSettingKeys);
+		return true;
+	}
+
+	public async onApplyClick() {
+		const done = await this.saveSettings_();
 		if (!done) return;
 
 		await this.checkNeedRestart();
 	}
 
 	public async onSaveClick() {
-		const done = await shared.saveSettings(this);
+		const done = await this.saveSettings_();
 		if (!done) return;
 		await this.checkNeedRestart();
 		this.props.dispatch({ type: 'NAV_BACK' });
@@ -334,14 +356,6 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		const searchQuery = normalizeQuery(this.state.searchQuery);
 		const searchMode = !!searchQuery;
 		const sectionFilter = this.state.searchSectionFilter;
-
-		const style = {
-			...this.props.style,
-			overflow: 'hidden',
-			display: 'flex',
-			flexDirection: 'column',
-			backgroundColor: theme.backgroundColor3,
-		};
 
 		const settings = this.state.settings;
 
@@ -369,9 +383,6 @@ class ConfigScreenComponent extends React.Component<any, any> {
 			</div>
 		) : null;
 
-		const rightStyle = { ...style, flex: 1 };
-		delete style.width;
-
 		const tabComponents: React.ReactNode[] = [];
 		if (searchMode) {
 			const searchContent = filteredMatchedSections.map(({ section }) => {
@@ -385,11 +396,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 				return (
 					<div key={`search-result-${section.name}`}>
 						<h2 className='search-section-title'>
-							<i
-								className={Setting.sectionNameToIcon(section.name, AppType.Desktop)}
-								role='img'
-								aria-hidden='true'
-							/>
+							<SettingsSectionIcon sectionName={section.name} className='icon'/>
 							{this.renderSearchHighlightedText(Setting.sectionNameToLabel(section.name))}
 						</h2>
 						{sectionComp}
@@ -415,6 +422,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 						<div aria-live='polite' aria-atomic='true' style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' }}>
 							{filteredMatchedSections.length === 0 ? _('No matching results') : _('%d sections found', filteredMatchedSections.length)}
 						</div>
+						<h1 className='settings-page-title'>{_('Search results')}</h1>
 						<div className='search-filter-control'>
 							{hasValidSectionFilter ?
 								_('Filtered by section [%s]', Setting.sectionNameToLabel(sectionFilter)) :
@@ -467,7 +475,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		}
 
 		return (
-			<div className="config-screen" role="main" style={{ display: 'flex', flexDirection: 'row', height: this.props.style.height }}>
+			<div className="config-screen" role="main" style={{ height: this.props.style.height }}>
 				<Sidebar
 					selection={searchMode ? (sectionFilter ?? matchedSections[0]?.section.name ?? this.state.selectedSectionName) : this.state.selectedSectionName}
 					onSelectionChange={this.sidebar_selectionChange}
@@ -477,7 +485,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 					onSearchButtonClick={this.onSearchButtonClick}
 					searchResultGroups={searchResultGroupItems}
 				/>
-				<div style={rightStyle}>
+				<div className='main'>
 					{needRestartComp}
 					{tabComponents}
 					<ButtonBar

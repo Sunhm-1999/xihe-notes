@@ -3,10 +3,27 @@ import shim from '../../shim';
 import BaseItem from '../BaseItem';
 import Resource from '../Resource';
 import Setting from '../Setting';
+import { toForwardSlashes } from '@joplin/utils/path';
 
 // Should return an error message if there's a problem, and an empty string if not.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Settings are heterogeneous (string/number/bool/Record); each validator narrows from this base type
-type ValidationHandler = (oldValue: any, newValue: any)=> Promise<string>;
+type ValidationHandler = (oldValue: any, newValue: any, newValues: Record<string, unknown>)=> Promise<string>;
+
+const isPathInside = (childPath: string, parentPath: string) => {
+	if (!childPath || !parentPath) return false;
+	const child = toForwardSlashes(shim.fsDriver().resolve(childPath)).replace(/\/+$/, '');
+	const parent = toForwardSlashes(shim.fsDriver().resolve(parentPath)).replace(/\/+$/, '');
+	return child === parent || child.startsWith(`${parent}/`);
+};
+
+const validateLocalVaultPaths = async (_oldValue: unknown, _newValue: unknown, newValues: Record<string, unknown>) => {
+	const vaultPath = String(newValues['localVault.path'] ?? Setting.value('localVault.path') ?? '').trim();
+	const exportPath = String(newValues['localVault.exportPath'] ?? Setting.value('localVault.exportPath') ?? '').trim();
+	if (isPathInside(exportPath, vaultPath)) {
+		return _('The default export folder cannot be inside the local document storage folder.');
+	}
+	return '';
+};
 
 const validations: Record<string, ValidationHandler> = {
 
@@ -38,21 +55,24 @@ const validations: Record<string, ValidationHandler> = {
 		return '';
 	},
 
+	'localVault.path': validateLocalVaultPaths,
+	'localVault.exportPath': validateLocalVaultPaths,
+
 };
 
-const validateSetting = async (settingName: string, oldValue: unknown, newValue: unknown) => {
+const validateSetting = async (settingName: string, oldValue: unknown, newValue: unknown, newValues: Record<string, unknown>) => {
 	if (oldValue === newValue) return '';
 	if (!validations[settingName]) return '';
 
-	return await validations[settingName](oldValue, newValue);
+	return await validations[settingName](oldValue, newValue, newValues);
 };
 
 export default async (settingKeys: string[], newValues: Record<string, unknown>) => {
 	for (const key of settingKeys) {
 		const oldValue = Setting.value(key);
 		const newValue = newValues[key];
-		const message = await validateSetting(key, oldValue, newValue);
-		return message;
+		const message = await validateSetting(key, oldValue, newValue, newValues);
+		if (message) return message;
 	}
 	return '';
 };

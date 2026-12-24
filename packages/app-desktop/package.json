@@ -38,7 +38,8 @@
       "build/images/**",
       "build/defaultPlugins/**",
       "build/pdf.worker.min.js",
-      "build/7zip/**"
+      "build/7zip/**",
+      "build/cloud-config.json"
     ],
     "afterAllArtifactBuild": "./afterAllArtifactBuild.js",
     "asar": true,

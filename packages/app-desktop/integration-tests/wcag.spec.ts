@@ -56,7 +56,7 @@ const expectNoViolations = async (page: Page) => {
 };
 
 test.describe('wcag', () => {
-	for (const tabName of ['General', 'Plugins']) {
+	for (const tabName of ['General', 'Local storage']) {
 		test(`should not detect significant issues in the settings screen ${tabName} tab`, async ({ electronApp, mainWindow }) => {
 			const mainScreen = await new MainScreen(mainWindow).setup();
 			await mainScreen.waitFor();

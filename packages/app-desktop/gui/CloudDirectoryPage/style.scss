@@ -157,6 +157,10 @@
 .cloud-directory-error {
 	margin: 10px 28px 0;
 	padding: 10px 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
 	border: 1px solid color-mix(in srgb, var(--joplin-color-error) 30%, transparent);
 	border-left: 3px solid var(--joplin-color-error);
 	border-radius: var(--joplins-radius-sm);
@@ -164,6 +168,16 @@
 	color: var(--joplin-color-error);
 	font-size: var(--joplins-type-body);
 	line-height: var(--joplins-line-normal);
+
+	> .cloud-directory-error-settings {
+		flex: 0 0 auto;
+		padding: 4px 8px;
+		border: 1px solid currentColor;
+		border-radius: var(--joplins-radius-sm);
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
 }
 
 .cloud-directory-list {

@@ -5,6 +5,7 @@ import { app as electronApp } from 'electron';
 require('@electron/remote/main').initialize();
 import ElectronAppWrapper from './ElectronAppWrapper';
 import { mkdirpSync } from 'fs-extra';
+import { join } from 'path';
 import { initBridge } from './bridge';
 import Logger from '@joplin/utils/Logger';
 import FsDriverNode from '@joplin/lib/fs-driver-node';
@@ -13,6 +14,7 @@ const packageInfo = require('./packageInfo.js');
 import { isCallbackUrl } from '@joplin/lib/callbackUrlUtils';
 import determineBaseAppDirs from '@joplin/lib/determineBaseAppDirs';
 import registerCustomProtocols from './utils/customProtocols/registerCustomProtocols';
+import { ensureCloudConfigFile } from './services/cloud/CloudConfig';
 
 // Electron takes the application name from package.json `name` and
 // displays this in the tray icon toolip and message box titles, however in
@@ -52,6 +54,11 @@ const { rootProfileDir } = determineBaseAppDirs(profileFromArgs, appName, altIns
 // We create the profile dir as soon as we know where it's going to be located since it's used in
 // various places early in the initialisation code.
 mkdirpSync(rootProfileDir);
+try {
+	ensureCloudConfigFile(rootProfileDir, join(process.resourcesPath, 'build', 'cloud-config.json'));
+} catch (error) {
+	console.warn('Could not create the cloud storage configuration file:', error);
+}
 
 // Required for correct display of Windows notifications. Should be done near the beginning of startup. See
 // https://www.electron.build/nsis.html#guid-vs-application-name

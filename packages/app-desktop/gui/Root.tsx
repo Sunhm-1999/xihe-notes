@@ -15,7 +15,6 @@ import StyleSheetContainer from './StyleSheets/StyleSheetContainer';
 import ImportScreen from './ImportScreen';
 import ResourceScreen from './ResourceScreen';
 import ProfileEditor from './ProfileEditor';
-import LocalVaultSettingsScreen from './LocalVaultSettings/LocalVaultSettingsScreen';
 import Navigator from './Navigator';
 import WelcomeUtils from '@joplin/lib/WelcomeUtils';
 import InteropService from '@joplin/lib/services/interop/InteropService';
@@ -111,10 +110,9 @@ class RootComponent extends React.Component<Props, any> {
 		const screens = {
 			Main: { screen: MainScreen },
 			Import: { screen: ImportScreen, title: () => _('Import') },
-			Config: { screen: ConfigScreen, title: () => _('Options') },
+			Config: { screen: ConfigScreen, title: () => _('Settings') },
 			Resources: { screen: ResourceScreen, title: () => _('Note attachments') },
 			ProfileEditor: { screen: ProfileEditor, title: () => _('Manage profiles') },
-			LocalVaultSettings: { screen: LocalVaultSettingsScreen, title: () => _('Local storage settings') },
 		};
 
 		return (

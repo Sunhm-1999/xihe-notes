@@ -1,7 +1,7 @@
 
 import * as React from 'react';
-import Button, { ButtonLevel } from '../../Button/Button';
 import { _ } from '@joplin/lib/locale';
+import { JoplinsChevronDownIcon, JoplinsChevronRightIcon } from '../../joplinsIcons';
 
 interface Props {
 	onClick: ()=> void;
@@ -10,19 +10,19 @@ interface Props {
 }
 
 const ToggleAdvancedSettingsButton: React.FunctionComponent<Props> = props => {
-	const iconName = props.advancedSettingsVisible ? 'fa fa-angle-down' : 'fa fa-angle-right';
+	const Icon = props.advancedSettingsVisible ? JoplinsChevronDownIcon : JoplinsChevronRightIcon;
 	return (
-		<div style={{ marginBottom: 10 }}>
-			<Button
-				level={ButtonLevel.Secondary}
+		<div className='advanced-settings'>
+			<button
+				type='button'
+				className='toggle'
 				onClick={props.onClick}
-				iconName={iconName}
-
 				aria-controls={props['aria-controls']}
 				aria-expanded={props.advancedSettingsVisible}
-
-				title={_('Show Advanced Settings')}
-			/>
+			>
+				<Icon className='icon'/>
+				<span>{props.advancedSettingsVisible ? _('Hide Advanced Settings') : _('Show Advanced Settings')}</span>
+			</button>
 		</div>
 	);
 };

@@ -1,14 +1,13 @@
 
 .setting-description {
 	color: var(--joplin-color-faded);
-	font-size: var(--joplin-font-size);
-	line-height: var(--joplin-line-height);
-	font-style: italic;
-	max-width: 70em;
-	margin-top: 5px;
+	font-size: var(--joplins-type-meta);
+	line-height: var(--joplins-line-normal);
+	font-style: normal;
+	max-width: 60ch;
+	margin-top: var(--joplins-space-2);
 
 	&.-empty {
-		margin: 0;
-		padding: 0;
+		display: none;
 	}
 }

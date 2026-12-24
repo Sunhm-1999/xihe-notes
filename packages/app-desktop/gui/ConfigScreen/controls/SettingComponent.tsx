@@ -1,5 +1,4 @@
 import Setting, { AppType, SettingItemSubType } from '@joplin/lib/models/Setting';
-import { themeStyle } from '@joplin/lib/theme';
 import * as React from 'react';
 import { useCallback, useId } from 'react';
 import control_PluginsStates from './plugins/PluginsStates';
@@ -8,6 +7,7 @@ import bridge from '../../../services/bridge';
 import { _ } from '@joplin/lib/locale';
 import Button, { ButtonLevel, ButtonSize } from '../../Button/Button';
 import FontSearch from './FontSearch';
+import ThemePicker from './ThemePicker';
 import * as pathUtils from '@joplin/lib/path-utils';
 import SettingLabel from './SettingLabel';
 import SettingDescription from './SettingDescription';
@@ -16,6 +16,7 @@ import SettingDescription from './SettingDescription';
 const settingKeyToControl: Record<string, React.FC<any>> = {
 	'plugins.states': control_PluginsStates,
 	'globalHotkey': control_GlobalHotkeyInput,
+	'theme': ThemePicker,
 };
 
 export interface UpdateSettingValueEvent {
@@ -34,8 +35,6 @@ interface Props {
 }
 
 const SettingComponent: React.FC<Props> = props => {
-	const theme = themeStyle(props.themeId);
-
 	const output: React.ReactNode = null;
 
 	const updateSettingValue = useCallback((key: string, value: unknown) => {
@@ -47,31 +46,6 @@ const SettingComponent: React.FC<Props> = props => {
 		return props.renderSearchText(text);
 	}, [props.renderSearchText]);
 
-	const rowStyle = {
-		marginBottom: theme.mainPadding * 1.5,
-	};
-
-	const controlStyle = {
-		display: 'inline-block',
-		color: theme.color,
-		fontFamily: theme.fontFamily,
-		backgroundColor: theme.backgroundColor,
-	};
-
-	const textInputBaseStyle: React.CSSProperties = {
-		...controlStyle,
-		fontFamily: theme.fontFamily,
-		border: '1px solid',
-		padding: '4px 6px',
-		boxSizing: 'border-box',
-		borderColor: theme.borderColor4,
-		borderRadius: 3,
-		paddingLeft: 6,
-		paddingRight: 6,
-		paddingTop: 4,
-		paddingBottom: 4,
-	};
-
 	const key = props.settingKey;
 	const md = Setting.settingMetadata(key);
 
@@ -80,20 +54,28 @@ const SettingComponent: React.FC<Props> = props => {
 	const descriptionId = useId();
 	const descriptionComp = <SettingDescription id={descriptionId} text={descriptionText} renderText={renderText}/>;
 
+	const rowInfo = (label: React.ReactNode) => (
+		<div className='setting-row-info'>
+			{label}
+			{descriptionComp}
+		</div>
+	);
+
 	if (key in settingKeyToControl) {
 		const CustomSettingComponent = settingKeyToControl[key];
-		const label = md.label ? <SettingLabel text={md.label()} htmlFor={null} renderText={renderText} /> : null;
+		const label = md.label ? <SettingLabel text={md.label()} htmlFor={null} renderText={renderText}/> : null;
 		return (
-			<div style={rowStyle}>
-				{label}
-				<SettingDescription id={descriptionId} text={md.description ? md.description(AppType.Desktop) : null} renderText={renderText}/>
-				<CustomSettingComponent
-					value={props.value}
-					themeId={props.themeId}
-					onChange={(event: { value: unknown }) => {
-						updateSettingValue(key, event.value);
-					}}
-				/>
+			<div className='setting-row -wide'>
+				{rowInfo(label)}
+				<div className='setting-row-control'>
+					<CustomSettingComponent
+						value={props.value}
+						themeId={props.themeId}
+						onChange={(event: { value: unknown }) => {
+							updateSettingValue(key, event.value);
+						}}
+					/>
+				</div>
 			</div>
 		);
 	} else if (md.isEnum) {
@@ -116,36 +98,36 @@ const SettingComponent: React.FC<Props> = props => {
 		}
 
 		return (
-			<div style={rowStyle}>
-				<SettingLabel htmlFor={inputId} text={md.label()} renderText={renderText}/>
-				<select
-					value={value}
-					className='setting-select-control'
-					onChange={(event) => {
-						updateSettingValue(key, event.target.value);
-					}}
-					id={inputId}
-					aria-describedby={descriptionId}
-				>
-					{items}
-				</select>
-				{descriptionComp}
+			<div className='setting-row'>
+				{rowInfo(<SettingLabel htmlFor={inputId} text={md.label()} renderText={renderText}/>)}
+				<div className='setting-row-control'>
+					<select
+						value={value}
+						className='setting-select-control'
+						onChange={(event) => {
+							updateSettingValue(key, event.target.value);
+						}}
+						id={inputId}
+						aria-describedby={descriptionId}
+					>
+						{items}
+					</select>
+				</div>
 			</div>
 		);
 	} else if (md.type === Setting.TYPE_BOOL) {
 		const value = props.value as boolean;
 
-		const checkboxSize = theme.fontSize * 1.1666666666666;
-
 		return (
-			<div style={rowStyle}>
-				<div style={{ ...controlStyle, backgroundColor: 'transparent', display: 'flex', alignItems: 'center' }}>
+			<div className='setting-row -toggle'>
+				{rowInfo(<SettingLabel htmlFor={inputId} text={md.label()} renderText={renderText}/>)}
+				<div className='setting-row-control'>
 					<input
 						id={inputId}
 						type="checkbox"
+						className='setting-checkbox'
 						checked={!!value}
 						onChange={event => updateSettingValue(key, event.target.checked)}
-						style={{ marginLeft: 0, width: checkboxSize, height: checkboxSize }}
 
 						// Prefer aria-details to aria-describedby for checkbox inputs --
 						// on MacOS, VoiceOver reads "checked"/"unchecked" only after reading the
@@ -153,26 +135,14 @@ const SettingComponent: React.FC<Props> = props => {
 						// is read first.
 						aria-details={descriptionId}
 					/>
-					<label
-						className='setting-label -for-checkbox'
-						htmlFor={inputId}
-					>
-						{renderText(md.label())}
-					</label>
 				</div>
-				{descriptionComp}
 			</div>
 		);
 	} else if (md.type === Setting.TYPE_STRING) {
 		const value = props.value as string;
-
-		const inputStyle: React.CSSProperties = { ...textInputBaseStyle, width: '50%',
-			minWidth: '20em' };
 		const inputType = md.secure === true ? 'password' : 'text';
 
 		if (md.subType === 'file_path_and_args' || md.subType === 'file_path' || md.subType === 'directory_path') {
-			inputStyle.marginBottom = theme.mainPadding / 2;
-
 			const splitCmd = (cmdString: string) => {
 				// Normally not necessary but certain plugins found a way to
 				// set the set the value to "undefined", leading to a crash.
@@ -212,7 +182,7 @@ const SettingComponent: React.FC<Props> = props => {
 			const browseButtonClick = async () => {
 				if (md.subType === 'directory_path') {
 					const paths = await bridge().showOpenDialog({
-						properties: ['openDirectory'],
+						properties: ['openDirectory', 'createDirectory'],
 					});
 					if (!paths || !paths.length) return;
 					updateSettingValue(key, paths[0]);
@@ -234,63 +204,60 @@ const SettingComponent: React.FC<Props> = props => {
 			const path = md.subType === 'file_path_and_args' ? cmd[0] : value;
 
 			const argInputId = `setting_path_arg_${key}`;
+			const labelId = `setting_label_${key}`;
+			const pathLabelId = `setting_path_label_${key}`;
+			const argLabelId = `setting_arg_label_${key}`;
 			const argComp = md.subType !== 'file_path_and_args' ? null : (
-				<div style={{ ...rowStyle, marginBottom: 5 }}>
+				<div className='setting-field'>
 					<label
-						className='setting-label -sub-label'
+						className='setting-field-label'
 						htmlFor={argInputId}
+						id={argLabelId}
 					>{_('Arguments:')}</label>
 					<input
 						type={inputType}
-						style={inputStyle}
+						className='setting-input'
 						onChange={onArgsChange}
 						value={cmd[1]}
 						spellCheck={false}
 						id={argInputId}
+						aria-labelledby={`${labelId} ${argLabelId}`}
 						aria-describedby={descriptionId}
 					/>
-					<div style={{ width: inputStyle.width, minWidth: inputStyle.minWidth }}>
-						{descriptionComp}
-					</div>
 				</div>
 			);
 
-			const pathDescriptionId = `setting_path_label_${key}`;
 			return (
-				<div style={rowStyle}>
-					<SettingLabel text={md.label()} htmlFor={inputId} renderText={renderText}/>
-					<div style={{ display: 'flex' }}>
-						<div style={{ flex: 1 }}>
-							<div style={{ ...rowStyle, marginBottom: 5 }}>
-								<div
-									className='setting-label -sub-label'
-									id={pathDescriptionId}
-								>{_('Path:')}</div>
-								<div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: inputStyle.marginBottom }}>
-									<input
-										type={inputType}
-										style={{ ...inputStyle, marginBottom: 0, marginRight: 5 }}
-										onChange={onPathChange}
-										value={path}
-										spellCheck={false}
-										id={inputId}
-										aria-describedby={pathDescriptionId}
-										aria-details={descriptionId}
-									/>
-									<Button
-										level={ButtonLevel.Secondary}
-										title={_('Browse...')}
-										onClick={browseButtonClick}
-										size={ButtonSize.Small}
-									/>
-								</div>
-								<div style={{ width: inputStyle.width, minWidth: inputStyle.minWidth }}>
-									{descriptionComp}
-								</div>
+				<div className='setting-row'>
+					{rowInfo(<SettingLabel id={labelId} text={md.label()} htmlFor={null} renderText={renderText}/>)}
+					<div className='setting-row-control setting-path-control'>
+						<div className='setting-field'>
+							<label
+								className='setting-field-label'
+								htmlFor={inputId}
+								id={pathLabelId}
+							>{_('Path:')}</label>
+							<div className='setting-field-line'>
+								<input
+									type={inputType}
+									className='setting-input'
+									onChange={onPathChange}
+									value={path}
+									spellCheck={false}
+									id={inputId}
+									aria-labelledby={`${labelId} ${pathLabelId}`}
+									aria-describedby={descriptionId}
+								/>
+								<Button
+									level={ButtonLevel.Secondary}
+									title={_('Browse...')}
+									onClick={browseButtonClick}
+									size={ButtonSize.Normal}
+								/>
 							</div>
 						</div>
+						{argComp}
 					</div>
-					{argComp}
 				</div>
 			);
 		} else {
@@ -298,31 +265,30 @@ const SettingComponent: React.FC<Props> = props => {
 				updateSettingValue(key, event.target.value);
 			};
 			return (
-				<div style={rowStyle}>
-					<SettingLabel text={md.label()} htmlFor={inputId} renderText={renderText}/>
-					{
-						md.subType === SettingItemSubType.FontFamily || md.subType === SettingItemSubType.MonospaceFontFamily ?
-							<FontSearch
-								type={inputType}
-								style={inputStyle}
-								value={props.value as string}
-								availableFonts={props.fonts}
-								onChange={fontFamily => updateSettingValue(key, fontFamily)}
-								subtype={md.subType}
-								inputId={inputId}
-							/> :
-							<input
-								type={inputType}
-								style={inputStyle}
-								value={props.value as string|number}
-								onChange={onTextChange}
-								spellCheck={false}
-								id={inputId}
-								aria-describedby={descriptionId}
-							/>
-					}
-					<div style={{ width: inputStyle.width, minWidth: inputStyle.minWidth }}>
-						{descriptionComp}
+				<div className='setting-row'>
+					{rowInfo(<SettingLabel text={md.label()} htmlFor={inputId} renderText={renderText}/>)}
+					<div className='setting-row-control'>
+						{
+							md.subType === SettingItemSubType.FontFamily || md.subType === SettingItemSubType.MonospaceFontFamily ?
+								<FontSearch
+									type={inputType}
+									style={{ width: '100%' }}
+									value={props.value as string}
+									availableFonts={props.fonts}
+									onChange={fontFamily => updateSettingValue(key, fontFamily)}
+									subtype={md.subType}
+									inputId={inputId}
+								/> :
+								<input
+									type={inputType}
+									className='setting-input'
+									value={props.value as string|number}
+									onChange={onTextChange}
+									spellCheck={false}
+									id={inputId}
+									aria-describedby={descriptionId}
+								/>
+						}
 					</div>
 				</div>
 			);
@@ -334,25 +300,29 @@ const SettingComponent: React.FC<Props> = props => {
 			updateSettingValue(key, event.target.value);
 		};
 
-		const label = [md.label()];
-		if (md.unitLabel) label.push(`(${md.unitLabel(md.value)})`);
+		const unitLabel = md.unitLabel ? md.unitLabel(null) : null;
+		const unitId = `${inputId}-unit`;
 
 		return (
-			<div style={rowStyle}>
-				<SettingLabel htmlFor={inputId} text={label.join(' ')} renderText={renderText}/>
-				<input
-					type="number"
-					style={textInputBaseStyle}
-					value={value}
-					onChange={onNumChange}
-					min={md.minimum}
-					max={md.maximum}
-					step={md.step}
-					spellCheck={false}
-					id={inputId}
-					aria-describedby={descriptionId}
-				/>
-				{descriptionComp}
+			<div className='setting-row'>
+				{rowInfo(<SettingLabel htmlFor={inputId} text={md.label()} renderText={renderText}/>)}
+				<div className='setting-row-control'>
+					<div className='setting-number'>
+						<input
+							type="number"
+							className='setting-input setting-number-input'
+							value={value}
+							onChange={onNumChange}
+							min={md.minimum}
+							max={md.maximum}
+							step={md.step}
+							spellCheck={false}
+							id={inputId}
+							aria-describedby={unitLabel ? `${descriptionId} ${unitId}` : descriptionId}
+						/>
+						{unitLabel ? <span className='unit' id={unitId}>{unitLabel}</span> : null}
+					</div>
+				</div>
 			</div>
 		);
 	} else if (md.type === Setting.TYPE_BUTTON) {
@@ -361,14 +331,15 @@ const SettingComponent: React.FC<Props> = props => {
 		);
 
 		return (
-			<div style={rowStyle}>
-				{labelComp}
-				<Button
-					level={ButtonLevel.Secondary}
-					title={md.label()}
-					onClick={md.onClick ? md.onClick : () => props.onSettingButtonClick(key)}
-				/>
-				{descriptionComp}
+			<div className='setting-row'>
+				{rowInfo(labelComp)}
+				<div className='setting-row-control'>
+					<Button
+						level={ButtonLevel.Secondary}
+						title={md.label()}
+						onClick={md.onClick ? md.onClick : () => props.onSettingButtonClick(key)}
+					/>
+				</div>
 			</div>
 		);
 	} else {

@@ -6,6 +6,7 @@ import Note from '../Note';
 import { ErrorCode } from '../../errors';
 import Setting from '../Setting';
 import settingValidations from './settingValidations';
+import { join, resolve } from 'path';
 
 describe('settingValidations', () => {
 	beforeEach(async () => {
@@ -43,5 +44,25 @@ describe('settingValidations', () => {
 
 		const newSyncTargetId = SyncTargetRegistry.nameToId('dropbox');
 		expect(await settingValidations(['sync.target'], { 'sync.target': newSyncTargetId })).toBe('');
+	});
+
+	test('should reject a local vault export path inside the vault', async () => {
+		const vaultPath = resolve('test-vault');
+		const exportPath = resolve('test-export');
+
+		expect(await settingValidations(['localVault.path'], {
+			'localVault.path': vaultPath,
+			'localVault.exportPath': exportPath,
+		})).toBe('');
+
+		expect(await settingValidations(['localVault.path'], {
+			'localVault.path': vaultPath,
+			'localVault.exportPath': join(vaultPath, 'export'),
+		})).not.toBe('');
+
+		expect(await settingValidations(['localVault.exportPath'], {
+			'localVault.path': exportPath,
+			'localVault.exportPath': join(exportPath, 'vault'),
+		})).not.toBe('');
 	});
 });

@@ -3,12 +3,13 @@ import * as React from 'react';
 interface Props {
 	htmlFor: string|null;
 	text: string;
+	id?: string;
 	renderText?: (text: string)=> React.ReactNode;
 }
 
 const SettingLabel: React.FC<Props> = props => {
 	return (
-		<div className='setting-label'>
+		<div className='setting-label' id={props.id}>
 			<label htmlFor={props.htmlFor}>{props.renderText ? props.renderText(props.text) : props.text}</label>
 		</div>
 	);

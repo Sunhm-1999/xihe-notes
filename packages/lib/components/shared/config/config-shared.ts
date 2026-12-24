@@ -34,6 +34,8 @@ export const defaultScreenState: ConfigScreenState = {
 	searchSectionFilter: null,
 };
 
+const desktopHiddenSectionNames = new Set(['ai', 'ai.tools', 'mcp', 'plugins', 'markdownPlugins', 'keymap']);
+
 interface ConfigScreenComponent {
 	settingToComponent(settingId: string, setting: unknown): ReactNode;
 	sectionToComponent(sectionName: string, section: SettingMetadataSection, settings: SettingsMap, isSelected: boolean): ReactNode;
@@ -270,7 +272,16 @@ export const settingsSections = createSelector(
 
 		// Joplin Cloud sync is not part of the local desktop app.
 		if (device === AppType.Desktop) {
-			output = output.filter(section => section.name !== 'sync');
+			output = output.filter(section => (
+				section.name !== 'sync'
+				&& !desktopHiddenSectionNames.has(section.name)
+				&& section.source !== SettingSectionSource.Plugin
+			));
+			output.push({
+				name: 'cloudDrive',
+				metadatas: [],
+				isScreen: true,
+			});
 		}
 
 		if (device === AppType.Desktop || device === AppType.Cli) {
@@ -280,11 +291,13 @@ export const settingsSections = createSelector(
 				isScreen: true,
 			});
 
-			output.push({
-				name: 'keymap',
-				metadatas: [],
-				isScreen: true,
-			});
+			if (device !== AppType.Desktop) {
+				output.push({
+					name: 'keymap',
+					metadatas: [],
+					isScreen: true,
+				});
+			}
 		} else {
 			output.push(...([
 				'tools', 'importOrExport', 'moreInfo',

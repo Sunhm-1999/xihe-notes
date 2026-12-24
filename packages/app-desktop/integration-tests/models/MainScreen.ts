@@ -65,8 +65,7 @@ export default class MainScreen {
 	}
 
 	public async openSettings(electronApp: ElectronApplication) {
-		// Check both labels so this works on MacOS
-		await activateMainMenuItem(electronApp, /^(Preferences\.\.\.|Options)$/);
+		await activateMainMenuItem(electronApp, /^Settings\.\.\.$/);
 	}
 
 	public async openNewWindow(electronApp: ElectronApplication) {

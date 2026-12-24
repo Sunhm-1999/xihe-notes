@@ -499,19 +499,6 @@ function useMenu(props: Props) {
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
 			let toolsItems: any[] = [];
 
-			// we need this workaround, because on macOS the menu is different
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
-			const toolsItemsWindowsLinux: any[] = [
-				{
-					label: _('Options'),
-					accelerator: keymapService.getAccelerator('config'),
-					click: () => {
-						navigateTo('Config');
-					},
-				},
-				separator(),
-			];
-
 			// the following menu items will be available for all OS under Tools
 			const toolsItemsAll = [
 				menuItemDic.newDrawnix,
@@ -525,9 +512,6 @@ function useMenu(props: Props) {
 				menuItemDic.showCloudDirectory,
 			];
 
-			if (!shim.isMac()) {
-				toolsItems = toolsItems.concat(toolsItemsWindowsLinux);
-			}
 			toolsItems = toolsItems.concat(toolsItemsAll);
 
 			function _showAbout() {
@@ -560,16 +544,6 @@ function useMenu(props: Props) {
 				}, {
 					type: 'separator',
 					visible: !!shim.isMac(),
-				}, {
-					label: _('Preferences...'),
-					visible: !!shim.isMac(),
-					accelerator: shim.isMac() && keymapService.getAccelerator('config'),
-					click: () => {
-						navigateTo('Config');
-					},
-				}, {
-					type: 'separator',
-					visible: !!shim.isMac(),
 				},
 				shim.isMac() ? noItem : newNoteItem,
 				shim.isMac() ? noItem : newTodoItem,
@@ -589,17 +563,16 @@ function useMenu(props: Props) {
 				}, {
 					label: _('Settings...'),
 					visible: !shim.isMac(),
+					accelerator: !shim.isMac() && keymapService.getAccelerator('config'),
 					click: () => {
-						navigateTo('LocalVaultSettings');
+						navigateTo('Config');
 					},
 				}, {
 					type: 'separator',
+					visible: !shim.isMac(),
 				},
 
-				shim.isMac() ? noItem : printItem, {
-					type: 'separator',
-					platforms: ['darwin'],
-				},
+				shim.isMac() ? noItem : printItem,
 
 				...(shim.isMac() ? [] : profilesAndAppInstancesItems),
 
@@ -661,8 +634,9 @@ function useMenu(props: Props) {
 						submenu: exportItems,
 					}, {
 						label: _('Settings...'),
+						accelerator: keymapService.getAccelerator('config'),
 						click: () => {
-							navigateTo('LocalVaultSettings');
+							navigateTo('Config');
 						},
 					}, {
 						type: 'separator',

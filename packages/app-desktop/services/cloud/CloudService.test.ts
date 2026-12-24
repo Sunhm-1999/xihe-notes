@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { _ } from '@joplin/lib/locale';
 import CloudService from './CloudService';
 
 let mockCloudApi: {
@@ -133,5 +134,10 @@ describe('CloudService', () => {
 		});
 
 		await expect(createService().deleteFolder('articles/')).rejects.toThrow('Access denied');
+	});
+
+	test('reports an incomplete cloud configuration', () => {
+		fs.writeFileSync(path.join(profileDir, 'cloud-config.json'), JSON.stringify({}));
+		expect(() => createService()).toThrow(_('Cloud storage configuration is incomplete. Open Settings > Cloud drive to configure it.'));
 	});
 });

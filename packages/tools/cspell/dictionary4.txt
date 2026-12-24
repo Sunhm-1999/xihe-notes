@@ -379,3 +379,4 @@ Hiragino
 Drawnix
 Dewquill
 matcha
+Catppuccin

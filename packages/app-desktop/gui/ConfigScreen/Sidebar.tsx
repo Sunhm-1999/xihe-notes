@@ -1,4 +1,4 @@
-import { AppType, MetadataBySection, SettingMetadataSection, SettingSectionSource } from '@joplin/lib/models/Setting';
+import { MetadataBySection, SettingMetadataSection, SettingSectionSource } from '@joplin/lib/models/Setting';
 import * as React from 'react';
 import Setting from '@joplin/lib/models/Setting';
 import { _ } from '@joplin/lib/locale';
@@ -8,6 +8,7 @@ import SearchInput, { OnChangeEvent } from '../lib/SearchInput/SearchInput';
 import { normalizeQuery } from '@joplin/lib/components/shared/config/config-search-text';
 import { type SearchResultGroup } from './configSearch';
 import highlightSearchText from './searchHighlight';
+import SettingsSectionIcon from './SettingsSectionIcon';
 
 interface SectionChangeEvent {
 	section: SettingMetadataSection;
@@ -94,7 +95,6 @@ export default function Sidebar(props: Props) {
 		const isActiveTab = selected && !isDisabled;
 
 		const classNames = ['item'];
-		if (Setting.isSubSection(section.name)) classNames.push('sub');
 		if (isActiveTab) classNames.push('selected');
 		if (isDisabled) classNames.push('disabled');
 
@@ -120,11 +120,7 @@ export default function Sidebar(props: Props) {
 				}}
 				onKeyDown={!isDisabled ? onKeyDown : undefined}
 			>
-				<i
-					className={`icon ${Setting.sectionNameToIcon(section.name, AppType.Desktop)}`}
-					role='img'
-					aria-hidden='true'
-				/>
+				<SettingsSectionIcon sectionName={section.name} className='icon'/>
 				<span className='label'>
 					{highlightSearchText(Setting.sectionNameToLabel(section.name), props.searchQuery)}
 				</span>
@@ -155,6 +151,7 @@ export default function Sidebar(props: Props) {
 
 	return (
 		<div className='settings-sidebar _scrollbar2'>
+			<div className='heading'>{_('Settings')}</div>
 			<div className='searchbox'>
 				<SearchInput
 					inputRef={null}
@@ -168,7 +165,7 @@ export default function Sidebar(props: Props) {
 					iconButtonTabIndex={-1}
 				/>
 			</div>
-			<div role='tablist' className='tablist'>
+			<div role='tablist' aria-label={_('Settings')} className='tablist'>
 				{buttons}
 			</div>
 		</div>

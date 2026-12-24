@@ -1,0 +1,86 @@
+.cloud-storage-settings {
+	max-width: 720px;
+	color: var(--joplin-color);
+
+	> h2 {
+		margin-top: 0;
+	}
+
+	> .description {
+		color: var(--joplin-color-faded);
+		line-height: 1.5;
+	}
+
+	> .config-path {
+		color: var(--joplin-color-faded);
+		font-size: 0.9em;
+		overflow-wrap: anywhere;
+	}
+
+	> .cloud-storage-settings-form {
+		max-width: 640px;
+
+		> .cloud-storage-settings-notice {
+			margin: 16px 0;
+			padding: 10px 12px;
+			border-left: 3px solid var(--joplin-color-warn);
+			background-color: var(--joplin-background-color);
+			color: var(--joplin-color-warn);
+		}
+
+		> .settingRow {
+			margin-top: 20px;
+
+			> label {
+				display: block;
+				margin-bottom: 6px;
+				font-weight: 600;
+			}
+
+			> .field {
+				box-sizing: border-box;
+				width: 100%;
+				padding: 6px 8px;
+				font-family: var(--joplin-font-family);
+				font-size: 1em;
+				color: var(--joplin-color);
+				background-color: var(--joplin-background-color);
+				border: 1px solid var(--joplin-border-color3);
+				border-radius: 4px;
+			}
+
+			.password-input > .field {
+				color: var(--joplin-color);
+			}
+
+			> .hint {
+				margin: 6px 0 0;
+				color: var(--joplin-color-faded);
+				font-size: 0.9em;
+				line-height: 1.4;
+			}
+		}
+
+		> .cloud-storage-settings-actions {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-top: 24px;
+		}
+
+		> .cloud-storage-settings-actions > .cloud-storage-settings-status {
+			color: var(--joplin-color);
+		}
+
+		> .cloud-storage-settings-error {
+			margin-top: 12px;
+			color: var(--joplin-color-error);
+		}
+	}
+
+	> .cloud-storage-settings-loading {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+}

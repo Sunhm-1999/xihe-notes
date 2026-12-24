@@ -1,5 +1,11 @@
 import light from './light';
 import dark from './dark';
+import githubLight from './githubLight';
+import githubDark from './githubDark';
+import oneDark from './oneDark';
+import catppuccinLatte from './catppuccinLatte';
+import catppuccinMocha from './catppuccinMocha';
+import tokyoNight from './tokyoNight';
 import type { Theme } from './type';
 
 const luminance = (color: string) => {
@@ -27,6 +33,12 @@ describe('themes/contrast', () => {
 	test.each([
 		['light', light],
 		['dark', dark],
+		['githubLight', githubLight],
+		['githubDark', githubDark],
+		['oneDark', oneDark],
+		['catppuccinLatte', catppuccinLatte],
+		['catppuccinMocha', catppuccinMocha],
+		['tokyoNight', tokyoNight],
 	])('%s faded text meets the 4.5:1 floor on working and selected surfaces', (_name, theme) => {
 		for (const surface of surfaces(theme)) {
 			expect(contrast(theme.colorFaded, surface)).toBeGreaterThanOrEqual(4.5);
